@@ -8,26 +8,30 @@ namespace
 		int frameCount;
 		int interval;
 		bool loop;
+		const int* frameTimes;
 	};
+
+	const int kPileFrameTimes[4] = { 30, 10, 20, 40 };
+	const int kArrowFrameTimes[2] = { 20, 34 };
 
 	const AnimData kAnims[] =
 	{
 		//stand
-		{0, 4, 15, true},
+		{0, 4, 15, true, nullptr},
 		//walk
-		{1, 4, 15, true},
+		{1, 4, 15, true, nullptr},
 		//dodge
-		{2, 1, 60, true},
+		{2, 1, 60, true, nullptr},
 		//up
-		{3, 1, 15, false},
+		{3, 1, 15, false, nullptr},
 		//down
-		{4, 1, 15, true},
+		{4, 1, 15, true, nullptr},
 		//sword
-		{5, 4, 15, true},
+		{5, 4, 15, true, nullptr},
 		//bow
-		{6, 4, 15, false},
+		{6, 4, 15, false, kArrowFrameTimes},
 		//pile
-		{7, 4, 15, false},
+		{7, 4, 40, false, kPileFrameTimes},
 	};
 }
 Player::Player() : pos_{ 640.0f, kGroundY_ }
@@ -38,8 +42,8 @@ Player::Player() : pos_{ 640.0f, kGroundY_ }
 	textureHandleUp_ = Novice::LoadTexture("./Resources/up.png");
 	textureHandleDown_ = Novice::LoadTexture("./Resources/down.png");
 	textureHandleSword_ = Novice::LoadTexture("./Resources/attack.png");
-	//textureHandleBow_ = Novice::LoadTexture("./Resources/bow.png");
-	//textureHandlePile_ = Novice::LoadTexture("./Resources/pile.png");
+	textureHandleBow_ = Novice::LoadTexture("./Resources/arrow.png");
+	textureHandlePile_ = Novice::LoadTexture("./Resources/urth.png");
 }
 
 void Player::Move(const Vector2& delta)
@@ -249,17 +253,16 @@ void Player::AnimUpdate()
 	{
 		const AnimData& anim = kAnims[(int)animaState_];
 		animTimer_++;
-		if (animTimer_ >= kAnimInterval_)
+
+		int duration = anim.frameTimes ? anim.frameTimes[animFrame_] : anim.interval;
+
+		if (animTimer_ >= duration)
 		{
 			animTimer_ = 0;
 			if (anim.loop)
-			{
-				animFrame_ = (animFrame_ + 1) % kMaxAnimFrames_;
-			}
+				animFrame_ = (animFrame_ + 1) % anim.frameCount;
 			else if (animFrame_ < anim.frameCount - 1)
-			{
 				animFrame_++;
-			}
 		}
 	}
 	isMoving_ = false;
@@ -303,6 +306,8 @@ void Player::Draw(float facing, int combo) const
 		}
 		srcX = idx * kSrcWidth_;
 		break;
+	case AnimaState::bow: texture = textureHandleBow_; break;
+	case AnimaState::pile: texture = textureHandlePile_; break;
 	case AnimaState::walk: texture = textureHandleRun_; break;
 	case AnimaState::dodge: texture = textureHandleDodge_; break;
 	case AnimaState::up: texture = textureHandleUp_; break;

@@ -60,8 +60,8 @@ private:
 	int textureHandleUp_ = -1;
 	int textureHandleDown_ = -1;
 	int textureHandleSword_ = -1;
-	//int textureHandleBow_ = -1;
-	//int textureHandlePile_ = -1;
+	int textureHandleBow_ = -1;
+	int textureHandlePile_ = -1;
 	int animTimer_ = 0;
 	int animFrame_ = 0;
 	int comboCount_ = 0;

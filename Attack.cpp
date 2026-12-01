@@ -8,11 +8,11 @@ namespace {
 		//  名前       攻撃力 前隙 持続  後隙      幅    高さ
 		{ "Sword",        30,    8,  20,   14,  64.0f,  64.0f },
 		{ "Bow",          10,   20,   4,   30,  24.0f,   8.0f },
-		{ "PileBunker", 1000,  100,  40,  100, 180.0f,  96.0f },
+		{ "PileBunker", 1000,   40,  20,   40,  64.0f,  64.0f },
 	};
 
 	const int kSwordSize = 64, kSwordFrame = 3;
-	const int kPileSrcW = 180, kPileSrcH = 96;
+	const int kPileSrcW = 64, kPileSrcH = 64;
 	const int kArrowSrcW = 24, kArrowSrcH = 8;
 
 	void DrawTexture(int tex, int x, int y, int w, int h, bool flip, int srcX, int srcY, int srcW, int srcH)
@@ -27,8 +27,8 @@ namespace {
 Attack::Attack()
 {
 	swordTexture_ = Novice::LoadTexture("./Resources/slash.png");
-	//arrowTexture_ = Novice::LoadTexture("./Resources/arrow.png");
-	//pileTexture_ = Novice::LoadTexture("./Resources/pile.png");
+    arrowTexture_ = Novice::LoadTexture("./Resources/ya.png");
+	pileTexture_ = Novice::LoadTexture("./Resources/effect.png");
 }
 
 void Attack::SetWeapon(WeaponType type)
@@ -187,6 +187,16 @@ void Attack::Draw(const Vector2& playerPos, const Vector2& playerSize, float fac
 			DrawTexture(pileTexture_, x, y, (int)size.x, (int)size.y, flip,
 				0, 0, kPileSrcW, kPileSrcH);
 		}
+	}
+
+	for (int i = 0; i < kMaxArrows; i++)
+	{
+		if (!arrows_[i].isActive) continue;
+		DrawTexture(arrowTexture_,
+			(int)arrows_[i].pos.x, (int)arrows_[i].pos.y * -1 + 800,
+			(int)arrows_[i].size.x, (int)arrows_[i].size.y,
+			arrows_[i].vel.x < 0.0f,
+			0, 0, kArrowSrcW, kArrowSrcH);
 	}
 }
 
