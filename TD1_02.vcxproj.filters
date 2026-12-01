@@ -44,6 +44,9 @@
     <ClCompile Include="Ui.cpp">
       <Filter>KamataEngine</Filter>
     </ClCompile>
+    <ClCompile Include="SceneManager.cpp">
+      <Filter>KamataEngine</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="C:\KamataEngine\DirectXGame\audio\Audio.h">
@@ -137,5 +140,6 @@
     </ClInclude>
     <ClInclude Include="Attack.h" />
     <ClInclude Include="Ui.h" />
+    <ClInclude Include="SceneManager.h" />
   </ItemGroup>
 </Project>

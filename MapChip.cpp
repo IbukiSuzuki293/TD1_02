@@ -8,7 +8,7 @@
 void MapChip::Initialize() {
 	textureHandle =
 		Novice::LoadTexture(
-			"./Resources/Images/TileSet1.png");
+			"./Resources/Images/TileSet.png");
 }
 
 void MapChip::LoadMap(const char* fileName) {
