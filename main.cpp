@@ -52,8 +52,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 
 		if (!player.IsDodging() && !isSpecialStunned && !isAttacking) {
-			if (keys[DIK_A]) { player.Move(Vector2{ -5.0f, 0.0f }); facing = -1.0f; }
-			if (keys[DIK_D]) { player.Move(Vector2{ 5.0f, 0.0f }); facing = 1.0f; }
+			if (keys[DIK_A] && keys[DIK_D]) {}
+			else if (keys[DIK_A]) { player.Move(Vector2{ -5.0f, 0.0f }); facing = -1.0f; }
+			else if (keys[DIK_D]) { player.Move(Vector2{ 5.0f, 0.0f }); facing = 1.0f; }
 		}
 
 		// 回避(押した瞬間だけ反応させる)
@@ -109,13 +110,13 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		boss.Draw();
 		
 		//ステージの描画
-		
-		player.Draw(facing);
-		if (attack.IsHitboxActive()) {
+		player.Draw(facing, attack.GetComboCount());
+		attack.Draw(player.GetPos(), player.GetSize(), facing);
+		/*if (attack.IsHitboxActive()) {
 			Vector2 hbPos, hbSize;
 			attack.GetHitbox(player.GetPos(), player.GetSize(), facing, hbPos, hbSize);
 
-			unsigned int attackColor = RED;
+			int attackTextureD;
 			if (attack.GetWeapon() == WeaponType::Sword) {
 				switch (attack.GetComboCount()) {
 				case 1: attackColor = RED;   break; 
@@ -143,7 +144,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				0xFFFF00FF,
 				kFillModeSolid
 			);
-		}
+		}*/
 
 		stage.Draw();
 

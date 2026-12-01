@@ -6,10 +6,29 @@ namespace {
 
 	const WeaponData kWeapons[(int)WeaponType::kCount] = {
 		//  名前       攻撃力 前隙 持続  後隙      幅    高さ
-		{ "Sword",        30,    8,  20,   14,  70.0f,  64.0f },
+		{ "Sword",        30,    8,  20,   14,  64.0f,  64.0f },
 		{ "Bow",          10,   20,   4,   30,  24.0f,   8.0f },
 		{ "PileBunker", 1000,  100,  40,  100, 180.0f,  96.0f },
 	};
+
+	const int kSwordSize = 64, kSwordFrame = 3;
+	const int kPileSrcW = 180, kPileSrcH = 96;
+	const int kArrowSrcW = 24, kArrowSrcH = 8;
+
+	void DrawTexture(int tex, int x, int y, int w, int h, bool flip, int srcX, int srcY, int srcW, int srcH)
+	{
+		int x1 = x, x2 = x + w;
+		if (flip) { x1 = x + w; x2 = x; }
+
+		Novice::DrawQuad(x1, y, x2, y, x1, y + h, x2, y + h, srcX, srcY, srcW, srcH, tex, WHITE);
+	}
+}
+
+Attack::Attack()
+{
+	swordTexture_ = Novice::LoadTexture("./Resources/slash.png");
+	//arrowTexture_ = Novice::LoadTexture("./Resources/arrow.png");
+	//pileTexture_ = Novice::LoadTexture("./Resources/pile.png");
 }
 
 void Attack::SetWeapon(WeaponType type)
@@ -139,6 +158,38 @@ void Attack::Update(const Vector2& playerPos, const Vector2& playerSize, float f
 	}
 }
 
+void Attack::Draw(const Vector2& playerPos, const Vector2& playerSize, float facing) const
+{
+	if (IsHitboxActive())
+	{
+		Vector2 pos, size;
+		GetHitbox(playerPos, playerSize, facing, pos, size);
+		int x = (int)pos.x;
+		int y = (int)pos.y * -1 + 800;
+		bool flip = facing < 0.0f;
+
+		if (weapon_ == WeaponType::Sword)
+		{
+			int idx = comboCount_ - 1;
+			if (idx < 0)
+			{
+				idx = 0;
+			}
+			if (idx >= kMaxCombo)
+			{
+				idx = kMaxCombo - 1;
+			}
+			DrawTexture(swordTexture_, x, y, (int)size.x, (int)size.y, flip,
+				idx * kSwordSize, 0, kSwordSize, kSwordSize);
+		}
+		else if (weapon_ == WeaponType::PileBunker)
+		{
+			DrawTexture(pileTexture_, x, y, (int)size.x, (int)size.y, flip,
+				0, 0, kPileSrcW, kPileSrcH);
+		}
+	}
+}
+
 bool Attack::IsAttacking() const { return state_ != State::Idle; }
 
 bool Attack::IsSpecialAttacking() const
@@ -168,3 +219,4 @@ void Attack::GetHitbox(const Vector2& playerPos, const Vector2& playerSize, floa
 	float y = playerPos.y + (playerSize.y + w.height * 2.0f) * 0.5f;
 	outPos = { x, y };
 }
+

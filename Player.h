@@ -13,7 +13,7 @@ public:
 	void Dodge(float facing);
 	void Update(MapChip& mapChip);
 	void AnimUpdate();
-	void Draw(float facing) const;
+	void Draw(float facing, int combo) const;
 	Vector2 GetPos() const { return pos_; }
 	Vector2 GetSize() const { return size_; }
 	void GetHitbox(Vector2& outPos, Vector2& outSize) const
@@ -23,7 +23,8 @@ public:
 	}
 	bool IsDodging() const { return isDodging_; }
 	void SetAttackingMotion(bool isAttacking_, WeaponType weaoinType);
-
+	int GetComboCount() const { return comboCount_; }
+	
 private:
 	enum class AnimaState
 	{
@@ -38,12 +39,13 @@ private:
 	};
 
 	AnimaState animaState_ = AnimaState::stand;
-	const float kGroundY_ = 360.0f;
+	const float kGroundY_ = 128.0f;
 	Vector2 size_ = { 64.0f, 64.0f };
 	Vector2 pos_{ 640.0f, kGroundY_ };
 	float velocityY_ = 0.0f;
 	bool isGrounded_ = true;
-
+	int hp_;
+	const int kMaxHp = 10;
 	bool isDodging_ = false;
 	bool isAttacking_ = false;
 	WeaponType weaponType_ = WeaponType::Sword;
@@ -54,14 +56,16 @@ private:
 	int textureHandle_ = -1;
 	int textureHandleStand_ = -1;
 	int textureHandleRun_ = -1;
-	//int textureHandleDodge_ = -1;
+	int textureHandleDodge_ = -1;
 	int textureHandleUp_ = -1;
 	int textureHandleDown_ = -1;
-	//int textureHandleSword_ = -1;
+	int textureHandleSword_ = -1;
 	//int textureHandleBow_ = -1;
 	//int textureHandlePile_ = -1;
 	int animTimer_ = 0;
 	int animFrame_ = 0;
+	int comboCount_ = 0;
+	const int kMaxCombo = 3;
 	static constexpr int kAnimInterval_ = 15;
 	static constexpr int kSrcWidth_ = 64;
 	static constexpr int kSrcHeight_ = 64;

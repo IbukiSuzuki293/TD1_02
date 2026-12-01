@@ -11,7 +11,7 @@ namespace
 	};
 
 	const AnimData kAnims[] =
-	{ 
+	{
 		//stand
 		{0, 4, 15, true},
 		//walk
@@ -34,10 +34,10 @@ Player::Player() : pos_{ 640.0f, kGroundY_ }
 {
 	textureHandleStand_ = Novice::LoadTexture("./Resources/stand.png");
 	textureHandleRun_ = Novice::LoadTexture("./Resources/run.png");
-	//textureHandleDodge_ = Novice::LoadTexture("./Resources/dodge.png");
+	textureHandleDodge_ = Novice::LoadTexture("./Resources/dodge.png");
 	textureHandleUp_ = Novice::LoadTexture("./Resources/up.png");
 	textureHandleDown_ = Novice::LoadTexture("./Resources/down.png");
-	//textureHandleSword_ = Novice::LoadTexture("./Resources/sword.png");
+	textureHandleSword_ = Novice::LoadTexture("./Resources/attack.png");
 	//textureHandleBow_ = Novice::LoadTexture("./Resources/bow.png");
 	//textureHandlePile_ = Novice::LoadTexture("./Resources/pile.png");
 }
@@ -85,14 +85,14 @@ void Player::SetAttackingMotion(bool isAttacking, WeaponType weaponType)
 
 void Player::Update(MapChip& mapChip)
 {
-	
+
 
 	// クールタイムのカウントダウン
 	if (dodgeCooldown_ > 0) {
 		dodgeCooldown_--;
 	}
 
-	
+
 
 	// 回避中の移動処理
 	//if (isDodging_) {
@@ -148,7 +148,7 @@ void Player::Update(MapChip& mapChip)
 		int chipX = static_cast<int>((nextX + size_.x - 1) / 64.0f);
 		int chipY1 = screenTop / 64;
 		int chipY2 = (screenBottom - 1) / 64;
-		
+
 		if (mapChip.IsSolid(chipX, chipY1) ||
 			mapChip.IsSolid(chipX, chipY2)) {
 			//壁の左側で止める
@@ -206,7 +206,7 @@ void Player::Update(MapChip& mapChip)
 		pos_.y = nextY;
 	}
 
-	
+
 }
 
 void Player::AnimUpdate()
@@ -265,9 +265,7 @@ void Player::AnimUpdate()
 	isMoving_ = false;
 }
 
-
-
-void Player::Draw(float facing) const
+void Player::Draw(float facing, int combo) const
 {
 	int left = (int)pos_.x;
 	int top = (int)pos_.y * -1 + 704;
@@ -288,19 +286,32 @@ void Player::Draw(float facing) const
 	int srcX = animFrame_ * kSrcWidth_;
 	int srcY = anim.row * kSrcHeight_;
 
+	int idx = 0;
 	int texture = textureHandleStand_;
 	switch (animaState_)
 	{
+	case AnimaState::sword:
+		texture = textureHandleSword_;
+		idx =  combo - 1;
+		if (idx < 0)
+		{
+			idx = 0;
+		}
+		if (idx >= kMaxCombo)
+		{
+			idx = kMaxCombo - 1;
+		}
+		srcX = idx * kSrcWidth_;
+		break;
 	case AnimaState::walk: texture = textureHandleRun_; break;
+	case AnimaState::dodge: texture = textureHandleDodge_; break;
 	case AnimaState::up: texture = textureHandleUp_; break;
 	case AnimaState::down: texture = textureHandleDown_; break;
 	default:
 		break;
 	}
-	/*else if (isAttacking_)
-	{
-	}*/
-	
+
+
 	Novice::DrawQuad(
 		x1, top,       // 左上
 		x2, top,      // 右上
@@ -311,5 +322,4 @@ void Player::Draw(float facing) const
 		texture,
 		WHITE
 	);
-
 }
