@@ -24,6 +24,13 @@ public:
 	bool IsDodging() const { return isDodging_; }
 	void SetAttackingMotion(bool isAttacking, WeaponType weaponType, bool isRecovery = false);
 	int GetComboCount() const { return comboCount_; }
+	int GetHp() const { return hp_; }
+	int GetMaxHp() const { return kMaxHp; }
+	void TakeDamage(int damage)
+	{
+		hp_ -= damage;
+		if (hp_ < 0) hp_ = 0;
+	}
 	
 private:
 	enum class AnimaState
@@ -44,8 +51,8 @@ private:
 	Vector2 pos_{ 640.0f, kGroundY_ };
 	float velocityY_ = 0.0f;
 	bool isGrounded_ = true;
-	int hp_;
-	const int kMaxHp = 10;
+	static constexpr int kMaxHp = 8;
+	int hp_ = kMaxHp;
 	bool isDodging_ = false;
 	bool isAttacking_ = false;
 	bool isRecovery_ = false;

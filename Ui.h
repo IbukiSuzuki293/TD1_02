@@ -22,3 +22,13 @@ private:
 	int texture_ = -1;
 };
 
+class Hp
+{
+public:
+	Hp();
+	void Draw(int currentHp, int maxHp) const;
+
+private:
+	int texture_ = -1;
+};
+

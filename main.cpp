@@ -33,6 +33,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	Boss boss;
 
 	WeaponUI weaponUI;
+	Hp hpUi;
+
 	// ウィンドウの×ボタンが押されるまでループ
 	while (Novice::ProcessMessage() == 0) {
 		// フレームの開始
@@ -111,6 +113,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		///
 		/// ↓描画処理ここから
 		///
+		stage.Draw();
 
 		boss.Draw();
 		
@@ -152,8 +155,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			);
 		}*/
 
-		stage.Draw();
+		
 		weaponUI.Draw();
+		hpUi.Draw(player.GetHp(), player.GetMaxHp());
 
 		///
 		/// ↑描画処理ここまで
