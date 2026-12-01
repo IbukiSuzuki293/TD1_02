@@ -81,11 +81,14 @@ void Player::Dodge(float facing)
 	}
 }
 
-void Player::SetAttackingMotion(bool isAttacking, WeaponType weaponType)
+void Player::SetAttackingMotion(bool isAttacking, WeaponType weaponType, bool isRecovery)
 {
 	isAttacking_ = isAttacking;
 	weaponType_ = weaponType;
+	isRecovery_ = isRecovery;
 }
+
+
 
 void Player::Update(MapChip& mapChip)
 {
@@ -295,7 +298,7 @@ void Player::Draw(float facing, int combo) const
 	{
 	case AnimaState::sword:
 		texture = textureHandleSword_;
-		idx =  combo - 1;
+		idx = combo - 1;
 		if (idx < 0)
 		{
 			idx = 0;
@@ -304,7 +307,8 @@ void Player::Draw(float facing, int combo) const
 		{
 			idx = kMaxCombo - 1;
 		}
-		srcX = idx * kSrcWidth_;
+		// コンボ1段につき2枚(攻撃中、後隙)
+		srcX = (idx * 2 + (isRecovery_ ? 1 : 0)) * kSrcWidth_;
 		break;
 	case AnimaState::bow: texture = textureHandleBow_; break;
 	case AnimaState::pile: texture = textureHandlePile_; break;

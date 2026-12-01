@@ -44,6 +44,7 @@ public:
 	void Draw(const Vector2& playerPos, const Vector2& playerSize, float facing) const;
 
 	bool IsAttacking() const;        // 前隙〜後隙のどこか
+	bool IsRecovery() const { return state_ == State::Recovery; }
 	bool IsSpecialAttacking() const; // 必殺技による硬直中かどうか
 	bool IsHitboxActive() const;     // 当たり判定が出ている間だけtrue
 	int GetDamage() const;

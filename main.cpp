@@ -3,6 +3,7 @@
 #include "Boss.h"
 #include "Stage.h"
 #include "Attack.h"
+#include "Ui.h"
 
 const char kWindowTitle[] = "LC1B_12_スズキ_イブキ_タイトル";
 
@@ -30,6 +31,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	float facing = 1.0f;
 
 	Boss boss;
+
+	WeaponUI weaponUI;
 	// ウィンドウの×ボタンが押されるまでループ
 	while (Novice::ProcessMessage() == 0) {
 		// フレームの開始
@@ -65,12 +68,14 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		if (!player.IsDodging() && !isSpecialStunned && !isAttacking && !preKeys[DIK_W] && keys[DIK_W]) {
 			player.Jump();
 		}
+		player.SetAttackingMotion(attack.IsAttacking(), attack.GetWeapon(), attack.IsRecovery());
 		stage.Update(player);
-		player.SetAttackingMotion(isAttacking, attack.GetWeapon());
 		player.AnimUpdate();
 
 		// 武器切り替え(押した瞬間だけ反応させる)
 		if (!preKeys[DIK_J] && keys[DIK_J]) attack.NextWeapon();
+
+		weaponUI.Update(attack.GetWeapon());
 
 		// 攻撃
 		if (!player.IsDodging() && !preKeys[DIK_SPACE] && keys[DIK_SPACE]) attack.Start();
@@ -112,6 +117,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		//ステージの描画
 		player.Draw(facing, attack.GetComboCount());
 		attack.Draw(player.GetPos(), player.GetSize(), facing);
+		
 		/*if (attack.IsHitboxActive()) {
 			Vector2 hbPos, hbSize;
 			attack.GetHitbox(player.GetPos(), player.GetSize(), facing, hbPos, hbSize);
@@ -147,6 +153,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		}*/
 
 		stage.Draw();
+		weaponUI.Draw();
 
 		///
 		/// ↑描画処理ここまで

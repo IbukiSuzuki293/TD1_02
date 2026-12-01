@@ -22,7 +22,7 @@ public:
 		outSize = size_;
 	}
 	bool IsDodging() const { return isDodging_; }
-	void SetAttackingMotion(bool isAttacking_, WeaponType weaoinType);
+	void SetAttackingMotion(bool isAttacking, WeaponType weaponType, bool isRecovery = false);
 	int GetComboCount() const { return comboCount_; }
 	
 private:
@@ -48,6 +48,7 @@ private:
 	const int kMaxHp = 10;
 	bool isDodging_ = false;
 	bool isAttacking_ = false;
+	bool isRecovery_ = false;
 	WeaponType weaponType_ = WeaponType::Sword;
 	bool isMoving_ = false;
 	int dodgeTimer_ = 0;
@@ -62,6 +63,7 @@ private:
 	int textureHandleSword_ = -1;
 	int textureHandleBow_ = -1;
 	int textureHandlePile_ = -1;
+	int textureHandleChange_ = -1;
 	int animTimer_ = 0;
 	int animFrame_ = 0;
 	int comboCount_ = 0;

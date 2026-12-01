@@ -6,14 +6,14 @@ namespace {
 
 	const WeaponData kWeapons[(int)WeaponType::kCount] = {
 		//  名前       攻撃力 前隙 持続  後隙      幅    高さ
-		{ "Sword",        30,    8,  20,   14,  64.0f,  64.0f },
-		{ "Bow",          10,   20,   4,   30,  24.0f,   8.0f },
+		{ "Sword",        30,    0,  10,   14,  64.0f,  64.0f },
+		{ "Bow",          10,   20,   4,   30,  48.0f,   16.0f },
 		{ "PileBunker", 1000,   40,  20,   40,  64.0f,  64.0f },
 	};
 
 	const int kSwordSize = 64, kSwordFrame = 3;
 	const int kPileSrcW = 64, kPileSrcH = 64;
-	const int kArrowSrcW = 24, kArrowSrcH = 8;
+	const int kArrowSrcW = 48, kArrowSrcH = 16;
 
 	void DrawTexture(int tex, int x, int y, int w, int h, bool flip, int srcX, int srcY, int srcW, int srcH)
 	{
