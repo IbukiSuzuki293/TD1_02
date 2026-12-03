@@ -18,6 +18,7 @@ private:
 
 	//画像ハンドル
 	int textureHandle = -1;
+	int mapTextureHandle = -1;
 
 	//マップサイズ
 	int mapWidth = 0;

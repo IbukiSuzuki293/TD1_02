@@ -11,8 +11,8 @@ namespace
 		const int* frameTimes;
 	};
 
-	const int kPileFrameTimes[4] = { 30, 10, 20, 40 };
-	const int kArrowFrameTimes[2] = { 20, 34 };
+	const int kPileFrameTimes[4] = { 10, 10, 20, 40 };
+	const int kArrowFrameTimes[2] = { 10, 14 };
 
 	const AnimData kAnims[] =
 	{
@@ -98,6 +98,7 @@ void Player::Update(MapChip& mapChip)
 	if (dodgeCooldown_ > 0) {
 		dodgeCooldown_--;
 	}
+
 	//壁の当たり判定
 	float moveX = moveInputX_;
 	moveInputX_ = 0.0f;
