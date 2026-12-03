@@ -53,16 +53,19 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		///
 		if (!sceneManager.IsFading()) {
 			switch (sceneManager.GetCurrentScene()) {
+				//タイトルシーン
 			case Scene::Title:
 				if (Novice::CheckHitKey(DIK_SPACE)) {
 					sceneManager.RequestChange(Scene::Tutorial);
 				}
 				break;
+				//チュートリアル
 			case Scene::Tutorial:
 				if (Novice::CheckHitKey(DIK_SPACE)) {
 					sceneManager.RequestChange(Scene::Boss);
 				}
 				break;
+				//ボス戦
 			case Scene::Boss: {
 				if (Novice::CheckHitKey(DIK_Q)) {
 					sceneManager.RequestChange(Scene::GameOver);
@@ -128,11 +131,13 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 				break;
 			}
+			//ゲームオーバー
 			case Scene::GameOver:
 				if (Novice::CheckHitKey(DIK_SPACE)) {
 					sceneManager.RequestChange(Scene::Title);
 				}
 				break;
+			//ゲームクリア
 			case Scene::GameClear:
 				if (Novice::CheckHitKey(DIK_SPACE)) {
 					sceneManager.RequestChange(Scene::Title);
