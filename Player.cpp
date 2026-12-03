@@ -99,34 +99,6 @@ void Player::Update(MapChip& mapChip)
 		dodgeCooldown_--;
 	}
 
-
-
-	// 回避中の移動処理
-	//if (isDodging_) {
-	//	const int kDodgeDuration = 10;                             // 回避にかかるフレーム数
-	//	const float kDodgeDistance = size_.x * 3.0f;                // プレイヤー3つ分
-	//	const float kDodgeSpeed = kDodgeDistance / kDodgeDuration; // 1フレームあたりの移動量
-
-	//	pos_.x += dodgeDir_ * kDodgeSpeed;
-	//	dodgeTimer_++;
-
-	//	if (dodgeTimer_ >= kDodgeDuration) {
-	//		isDodging_ = false;
-	//		dodgeCooldown_ = 15; // 連続回避を防ぐクールタイム
-	//	}
-	//}
-
-	/*if (!isGrounded_ && !isDodging_) {
-		const float kGravity = 0.8f;
-		velocityY_ -= kGravity;
-		pos_.y += velocityY_;
-
-		if (pos_.y <= kGroundY_) {
-			pos_.y = kGroundY_;
-			velocityY_ = 0.0f;
-			isGrounded_ = true;
-		}
-	}*/
 	//壁の当たり判定
 	float moveX = moveInputX_;
 	moveInputX_ = 0.0f;

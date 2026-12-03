@@ -113,49 +113,14 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		///
 		/// ↓描画処理ここから
 		///
-		stage.Draw();
-
-		boss.Draw();
 		
 		//ステージの描画
+		stage.Draw();
+		
+		boss.Draw();
+		
 		player.Draw(facing, attack.GetComboCount());
 		attack.Draw(player.GetPos(), player.GetSize(), facing);
-		
-		/*if (attack.IsHitboxActive()) {
-			Vector2 hbPos, hbSize;
-			attack.GetHitbox(player.GetPos(), player.GetSize(), facing, hbPos, hbSize);
-
-			int attackTextureD;
-			if (attack.GetWeapon() == WeaponType::Sword) {
-				switch (attack.GetComboCount()) {
-				case 1: attackColor = RED;   break; 
-				case 2: attackColor = GREEN; break; 
-				case 3: attackColor = BLUE;  break; 
-				}
-			}
-			else if (attack.GetWeapon() == WeaponType::PileBunker) {
-				attackColor = 0xFF00FFFF;           
-			}
-
-			Novice::DrawBox((int)hbPos.x, (int)hbPos.y * -1 + 800, (int)hbSize.x, (int)hbSize.y, 0.0f, attackColor, kFillModeSolid);
-		}
-
-		const Arrow* constArrows = attack.GetArrows();
-		for (int i = 0; i < Attack::kMaxArrows; i++)
-		{
-			if (!constArrows[i].isActive) continue;
-			Novice::DrawBox(
-				(int)constArrows[i].pos.x,
-				(int)constArrows[i].pos.y * -1 + 800,
-				(int)constArrows[i].size.x,
-				(int)constArrows[i].size.y,
-				0.0f,
-				0xFFFF00FF,
-				kFillModeSolid
-			);
-		}*/
-
-		
 		weaponUI.Draw();
 		hpUi.Draw(player.GetHp(), player.GetMaxHp());
 
