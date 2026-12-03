@@ -12,7 +12,6 @@ void MapChip::Initialize() {
 	mapTextureHandle =
 		Novice::LoadTexture(
 			"./Resources/Images/backGround.png");
-		
 }
 
 void MapChip::LoadMap(const char* fileName) {
