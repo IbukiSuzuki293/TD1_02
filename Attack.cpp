@@ -7,7 +7,7 @@ namespace {
 	const WeaponData kWeapons[(int)WeaponType::kCount] = {
 		//  名前       攻撃力 前隙 持続  後隙      幅    高さ
 		{ "Sword",        30,    0,  10,   14,  64.0f,  64.0f },
-		{ "Bow",          10,   20,   4,   30,  48.0f,   16.0f },
+		{ "Bow",          10,   10,   4,   10,  48.0f,   16.0f },
 		{ "PileBunker", 1000,   20,  20,   40,  64.0f,  64.0f },
 	};
 

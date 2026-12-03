@@ -5,10 +5,69 @@
 #include "Attack.h"
 #include "Ui.h"
 #include "SceneManager.h"
+#include "dummy.h"
 const char kWindowTitle[] = "LC1B_12_スズキ_イブキ_タイトル";
 
+const float kAttackScreenBase = 800.0f;
 
+void UpdatePlayerAndAttack(Player& player, Attack& attack, Stage& stage, WeaponUI& weaponUI,
+	float& facing, const char* keys, const char* preKeys)
+{
+	bool isSpecialStunned = attack.IsSpecialAttacking();
+	bool isAttacking = attack.IsAttacking();
 
+	if (!player.IsDodging() && !isSpecialStunned)
+	{
+		if (keys[DIK_A] && keys[DIK_D]){}
+		else if (keys[DIK_A]) { player.Move(Vector2{ -5.0f, 0.0f }); facing = -1.0f; }
+		else if (keys[DIK_D]) { player.Move(Vector2{ 5.0f, 0.0f }); facing = 1.0f; }
+	}
+
+	if (!preKeys[DIK_K] && keys[DIK_K] && !isSpecialStunned && !isAttacking) {
+		player.Dodge(facing);
+	}
+	if (!player.IsDodging() && !isSpecialStunned && !isAttacking && !preKeys[DIK_W] && keys[DIK_W]) {
+		player.Jump();
+	}
+	player.SetAttackingMotion(attack.IsAttacking(), attack.GetWeapon(), attack.IsRecovery());
+	stage.Update(player);
+	player.AnimUpdate();
+
+	if (!preKeys[DIK_J] && keys[DIK_J]) attack.NextWeapon();
+	weaponUI.Update(attack.GetWeapon());
+
+	if (!player.IsDodging() && !preKeys[DIK_SPACE] && keys[DIK_SPACE]) attack.Start();
+	if (!player.IsDodging() && !preKeys[DIK_P] && keys[DIK_P]) attack.StartSpecial();
+
+	attack.Update(player.GetPos(), player.GetSize(), facing);
+}
+
+void CheckAttackHitDummy(Attack& attack, const Player& player, Dummy& dummy, float facing)
+{
+	if (attack.IsHitboxActive() && !attack.HasHit())
+	{
+		Vector2 hbPos, hbSize;
+		attack.GetHitbox(player.GetPos(), player.GetSize(), facing, hbPos, hbSize);
+		if (dummy.IsHit(hbPos.x, kAttackScreenBase - hbPos.y, hbSize.x, hbSize.y))
+		{
+			dummy.TakeHit(attack.GetDamage());
+			attack.MarkHit();
+		}
+	}
+
+	Arrow* arrows = attack.GetArrows();
+	for (int i = 0; i < Attack::kMaxArrows; i++)
+	{
+		if (!arrows[i].isActive) continue;
+		if (dummy.IsHit(arrows[i].pos.x, kAttackScreenBase - arrows[i].pos.y,
+			arrows[i].size.x, arrows[i].size.y))
+		{
+			dummy.TakeHit(arrows[i].damage);
+			arrows[i].isActive = false;
+		}
+	}
+
+}
 
 // Windowsアプリでのエントリーポイント(main関数)
 int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
@@ -38,6 +97,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	WeaponUI weaponUI;
 
 	Hp hpUi;
+	Dummy dummy;
 
 	SceneManager sceneManager;
 	// ウィンドウの×ボタンが押されるまでループ
@@ -65,9 +125,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				break;
 				//チュートリアル
 			case Scene::Tutorial:
-				if (Novice::CheckHitKey(DIK_SPACE)) {
+				if (!preKeys[DIK_RETURN] && keys[DIK_RETURN]) {
 					sceneManager.RequestChange(Scene::Boss);
 				}
+				UpdatePlayerAndAttack(player, attack, stage, weaponUI, facing, keys, preKeys);
+				CheckAttackHitDummy(attack, player, dummy, facing);
+				dummy.Update();
 				break;
 				//ボス戦
 			case Scene::Boss: {
@@ -77,61 +140,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				if (Novice::CheckHitKey(DIK_R)) {
 					sceneManager.RequestChange(Scene::GameClear);
 				}
-				//ボスの倍速　この数値を増やすとボスが機敏になります
 				boss.Update(0.02f);
 
-				bool isSpecialStunned = attack.IsSpecialAttacking();
-				bool isAttacking = attack.IsAttacking();
-
-
-				if (!player.IsDodging() && !isSpecialStunned && !isAttacking) {
-					if (keys[DIK_A] && keys[DIK_D]) {}
-					else if (keys[DIK_A]) { player.Move(Vector2{ -5.0f, 0.0f }); facing = -1.0f; }
-					else if (keys[DIK_D]) { player.Move(Vector2{ 5.0f, 0.0f }); facing = 1.0f; }
-				}
-
-				// 回避(押した瞬間だけ反応させる)
-				if (!preKeys[DIK_K] && keys[DIK_K] && !isSpecialStunned && !isAttacking) {
-					player.Dodge(facing);
-				}
-				// ジャンプ(押した瞬間だけ反応させる)
-				if (!player.IsDodging() && !isSpecialStunned && !isAttacking && !preKeys[DIK_W] && keys[DIK_W]) {
-					player.Jump();
-				}
-				player.SetAttackingMotion(attack.IsAttacking(), attack.GetWeapon(), attack.IsRecovery());
-				stage.Update(player);
-				player.AnimUpdate();
-
-				// 武器切り替え(押した瞬間だけ反応させる)
-				if (!preKeys[DIK_J] && keys[DIK_J]) attack.NextWeapon();
-
-				weaponUI.Update(attack.GetWeapon());
-
-				// 攻撃
-				if (!player.IsDodging() && !preKeys[DIK_SPACE] && keys[DIK_SPACE]) attack.Start();
-
-				if (!player.IsDodging() && !preKeys[DIK_P] && keys[DIK_P])
-				{
-					attack.StartSpecial();
-				}
-
-				attack.Update(player.GetPos(), player.GetSize(), facing);
-
-				// 当たり判定(Bossができたらここで矩形同士の判定をする)
-				if (attack.IsHitboxActive() && !attack.HasHit()) {
-					Vector2 hbPos, hbSize;
-					attack.GetHitbox(player.GetPos(), player.GetSize(), facing, hbPos, hbSize);
-					// if (ボスと矩形が重なっている) {
-					// }
-				}
-
-				// 2. 矢の当たり判定
-				Arrow* arrows = attack.GetArrows();
-				for (int i = 0; i < Attack::kMaxArrows; i++) {
-					if (!arrows[i].isActive) continue;
-					// if (ボスと矩形が重なっている) {
-					// }
-				}
+				UpdatePlayerAndAttack(player, attack, stage, weaponUI, facing, keys, preKeys);
 
 				break;
 			}
@@ -163,6 +174,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				break;
 			case Scene::Tutorial:
 				//タイトルの描画
+				stage.Draw();
+				dummy.Draw();
+				player.Draw(facing, attack.GetComboCount());
+				attack.Draw(player.GetPos(), player.GetSize(), facing);
+				weaponUI.Draw();
+				hpUi.Draw(player.GetHp(), player.GetMaxHp());
 				break;
 			case Scene::Boss:
 				stage.Draw();
