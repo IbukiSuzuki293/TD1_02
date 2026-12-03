@@ -11,7 +11,7 @@ namespace
 		const int* frameTimes;
 	};
 
-	const int kPileFrameTimes[4] = { 30, 10, 20, 40 };
+	const int kPileFrameTimes[4] = { 10, 10, 20, 40 };
 	const int kArrowFrameTimes[2] = { 20, 34 };
 
 	const AnimData kAnims[] =

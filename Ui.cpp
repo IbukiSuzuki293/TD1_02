@@ -12,7 +12,7 @@ namespace
 
 	// 体力表示
 	const int kHeartLeft = 64;  
-	const int kHeartTop = 64;   
+	const int kHeartTop = 16;   
 	const int kHeartGap = 4;    
 	const int kHeartSize = 32;
 	const unsigned int kHeartLostColor = 0xFFFFFF40;
@@ -60,7 +60,7 @@ void WeaponUI::Update(WeaponType currentWeapon)
 
 void WeaponUI::Draw() const
 {
-	int left = 1280 - kDrawSize - kMargin;
+	int left = 0 + kDrawSize;
 	int top = kMargin;
 
 	Novice::DrawQuad(
