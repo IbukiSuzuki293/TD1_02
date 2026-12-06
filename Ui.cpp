@@ -9,7 +9,16 @@ namespace
 
 	const int kToBow[5]   = { 0, 1, 2, 3, 2 };
 	const int kToSword[5] = { 2, 3, 0, 1, 0 };
+
+	// 体力表示
+	const int kHeartLeft = 64;  
+	const int kHeartTop = 16;   
+	const int kHeartGap = 4;    
+	const int kHeartSize = 32;
+	const unsigned int kHeartLostColor = 0xFFFFFF40;
 }
+
+
 
 WeaponUI::WeaponUI()
 {
@@ -51,7 +60,7 @@ void WeaponUI::Update(WeaponType currentWeapon)
 
 void WeaponUI::Draw() const
 {
-	int left = 1280 - kDrawSize - kMargin;
+	int left = 0 + kDrawSize;
 	int top = kMargin;
 
 	Novice::DrawQuad(
@@ -62,4 +71,18 @@ void WeaponUI::Draw() const
 		frame_ * kSrcSize, 0,
 		kSrcSize, kSrcSize,
 		texture_, WHITE);
+}
+
+Hp::Hp()
+{
+	texture_ = Novice::LoadTexture("./Resources/heart.png");
+}
+
+void Hp::Draw(int currentHp, int maxHp) const
+{
+	for (int i = 0; i < maxHp; i++) {
+		int x = kHeartLeft + i * (kHeartSize + kHeartGap);
+		unsigned int color = (i < currentHp) ? WHITE : kHeartLostColor;
+		Novice::DrawSprite(x, kHeartTop, texture_, 1.0f, 1.0f, 0.0f, color);
+	}
 }

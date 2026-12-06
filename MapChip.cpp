@@ -8,7 +8,10 @@
 void MapChip::Initialize() {
 	textureHandle =
 		Novice::LoadTexture(
-			"./Resources/Images/TileSet.png");
+			"./Resources/Images/TileSet1.png");
+	mapTextureHandle =
+		Novice::LoadTexture(
+			"./Resources/Images/backGround.png");
 }
 
 void MapChip::LoadMap(const char* fileName) {
@@ -54,6 +57,10 @@ void MapChip::LoadMap(const char* fileName) {
 }
 
 void MapChip::Draw() {
+	Novice::DrawSprite(
+		0, 0, mapTextureHandle,
+		1.0f, 1.0f, 0.0f, WHITE
+	);
 	for (int y = 0;y < mapHeight;y++) {
 		for (int x = 0; x < mapWidth;x++) {
 			//タイルの番号から空白かの判断
@@ -82,6 +89,7 @@ void MapChip::Draw() {
 				(float)CHIP_SIZE / TILE_IMAGE_HEIGHT,
 				0.0f, 0xFFFFFFFF
 			);
+
 			
 		}
 		
