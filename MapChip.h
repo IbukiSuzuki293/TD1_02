@@ -1,12 +1,18 @@
 #pragma once
 #include <vector>
 #include "Vector2.h"
+enum class BackgroundType {
+	Tutorial,
+	Boss
+};
 class MapChip{
 public:
 	//初期化
 	void Initialize();
 	//CSVの読み込み
 	void LoadMap(const char* fileName);
+	//シーン切り替えの対応
+	void SetBackground(BackgroundType type);
 	//マップ描画
 	void Draw();
 	//マップの当たり判定
@@ -19,7 +25,8 @@ private:
 	//画像ハンドル
 	int textureHandle = -1;
 	int mapTextureHandle = -1;
-
+	int tutorialBackgroundHandle = -1;
+	int bossBackgroundHandle = -1;
 	//マップサイズ
 	int mapWidth = 0;
 	int mapHeight = 0;

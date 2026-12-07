@@ -17,12 +17,15 @@ void Stage::ChangeStage(StageType type) {
 		mapChip.LoadMap(
 			"./Resources/Maps/Tutorial.csv"
 		);
+		//チュートリアル用背景
+		mapChip.SetBackground(BackgroundType::Tutorial);
 		break;
 	case StageType::Boss:
 		//ボス戦用のステージCSVを読み込み
 		mapChip.LoadMap(
 			"./Resources/Maps/Boss.csv"
 		);
+		mapChip.SetBackground(BackgroundType::Boss);
 		break;
 	}
 }

@@ -1,4 +1,5 @@
 #include "MapChip.h"
+#include "SceneManager.h"
 #include <Novice.h>
 #include<fstream>
 #include<sstream>
@@ -9,9 +10,14 @@ void MapChip::Initialize() {
 	textureHandle =
 		Novice::LoadTexture(
 			"./Resources/Images/TileSet1.png");
-	mapTextureHandle =
+	bossBackgroundHandle =
 		Novice::LoadTexture(
 			"./Resources/Images/backGround.png");
+	tutorialBackgroundHandle =
+		Novice::LoadTexture(
+			"./Resources/Images/TutorilBackGround.png");
+
+	mapTextureHandle = tutorialBackgroundHandle;
 }
 
 void MapChip::LoadMap(const char* fileName) {
@@ -55,12 +61,22 @@ void MapChip::LoadMap(const char* fileName) {
 		mapWidth = static_cast<int>(mapData[0].size());
 	}
 }
+void MapChip::SetBackground(BackgroundType type) {
+	switch (type) {
+	case BackgroundType::Tutorial:
+		mapTextureHandle = tutorialBackgroundHandle;
+		break;
+	case BackgroundType::Boss:
+		mapTextureHandle = bossBackgroundHandle;
 
+	}
+}
 void MapChip::Draw() {
-	Novice::DrawSprite(
-		0, 0, mapTextureHandle,
-		1.0f, 1.0f, 0.0f, WHITE
-	);
+
+		Novice::DrawSprite(
+			0, 0, mapTextureHandle,
+			1.0f, 1.0f, 0.0f, WHITE);
+
 	for (int y = 0;y < mapHeight;y++) {
 		for (int x = 0; x < mapWidth;x++) {
 			//タイルの番号から空白かの判断

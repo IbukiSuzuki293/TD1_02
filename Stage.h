@@ -28,6 +28,7 @@ private:
 	//現在のステージ
 	//注意書きがあったので初期値を宣言しています↓
 	StageType currentStage = StageType::Tutorial;
-
+	//新規追加
+	int backGround = -1;
 };
 

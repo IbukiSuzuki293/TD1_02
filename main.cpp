@@ -100,6 +100,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	Dummy dummy;
 
 	SceneManager sceneManager;
+
+	Scene previousScene = sceneManager.GetCurrentScene();
 	// ウィンドウの×ボタンが押されるまでループ
 	while (Novice::ProcessMessage() == 0) {
 		// フレームの開始
@@ -140,6 +142,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				if (Novice::CheckHitKey(DIK_R)) {
 					sceneManager.RequestChange(Scene::GameClear);
 				}
+				
 				boss.Update(0.02f);
 
 				UpdatePlayerAndAttack(player, attack, stage, weaponUI, facing, keys, preKeys);
@@ -161,6 +164,19 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			}
 		}
 			sceneManager.Update();
+			if (previousScene != sceneManager.GetCurrentScene()) {
+				previousScene = sceneManager.GetCurrentScene();
+				switch (previousScene) {
+				case Scene::Tutorial:
+					stage.ChangeStage(StageType::Tutorial);
+					break;
+				case Scene::Boss:
+					stage.ChangeStage(StageType::Boss);
+					break;
+				default:
+					break;
+				}
+			}
 			///
 			/// ↑更新処理ここまで
 			///
