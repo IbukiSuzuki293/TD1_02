@@ -37,7 +37,7 @@ void UpdatePlayerAndAttack(Player& player, Attack& attack, Stage& stage, WeaponU
 	weaponUI.Update(attack.GetWeapon());
 
 	if (!player.IsDodging() && !preKeys[DIK_SPACE] && keys[DIK_SPACE]) attack.Start();
-	if (!player.IsDodging() && !preKeys[DIK_P] && keys[DIK_P]) attack.StartSpecial();
+	if (!player.IsDodging() && !preKeys[DIK_L] && keys[DIK_L]) attack.StartSpecial();
 
 	attack.Update(player.GetPos(), player.GetSize(), facing);
 }
