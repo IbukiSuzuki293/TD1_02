@@ -56,6 +56,7 @@ struct Bullet {
 class Boss
 {
 private:
+
     float CalcDistance(const Vector2& a, const Vector2& b) const;
     Vector2 GetPosition() const;
     
@@ -77,6 +78,8 @@ private:
         { AttackMODE::LONG,         { 1.0f, 1.5f, 1.0f } },
         { AttackMODE::APPROACH,     { 0.0f, 1.0f, 0.2f } },
     };
+    //ボスのステータス
+    
 
     void ChangeState(MODE nextMode);
     void SelectNextAttack(Vector2 playerPos);
