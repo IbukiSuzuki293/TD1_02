@@ -8,8 +8,11 @@ namespace {
     constexpr float kPlayerW = 64.0f;
     constexpr float kPlayerH = 64.0f;
     constexpr float kFloorY = 640.0f;
+    constexpr float kBulletTexW = 128.0f;
+    constexpr float kBulletTexH = 128.0f;
     constexpr int kBulletDamage = 1;
     constexpr int kDropDamage = 2;
+
 }
 
 //当たり判定用
@@ -34,6 +37,7 @@ Boss::Boss() {
     leftArm.SetTexture("./Resources/Arm.png", 70.0f, 150.0f);
     leftLeg.SetTexture("./Resources/Leg.png", 127.0f, 60.0f);
     rightLeg.SetTexture("./Resources/Leg.png", 127.0f, 60.0f);
+    bulletTexture_ = Novice::LoadTexture("./Resources/BossBullet.png");
 }
 
 float Boss::CalcDistance(const Vector2& a, const Vector2& b) const {
@@ -373,15 +377,21 @@ int Boss::GetPlatforms(Rect* out, int maxCount) const {
     return n;
 }
 
-void Boss::Draw() {
-    body.Draw();
-    if (bullet_.isActive) {
-        Novice::DrawBox(
-            static_cast<int>(bullet_.pos.x), 
-            static_cast<int>(bullet_.pos.y), 
-            static_cast<int>(bullet_.width), 
-            static_cast<int>(bullet_.height), 
-            0.0f, RED, kFillModeSolid
+void Boss::DrawBullet() {
+    if (!bullet_.isActive) return;
+
+    if (bulletTexture_ >= 0) {
+        Novice::DrawSprite(
+            static_cast<int>(bullet_.pos.x),
+            static_cast<int>(bullet_.pos.y),
+            bulletTexture_,
+            bullet_.width / kBulletTexW, bullet_.height / kBulletTexH,
+            0.0f, WHITE
         );
     }
+}
+
+void Boss::Draw() {
+    body.Draw();
+    DrawBullet();
 }

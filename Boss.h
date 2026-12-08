@@ -84,6 +84,7 @@ private:
 
     //遠距離系の関数
     BossBullet bullet_;
+    int bulletTexture_ = -1;
 
     void ShootBullet(Vector2 targetPos);
     bool UpdateBullet(float deltaTime, Vector2 playerPos, float playerWidth, float playerHeight);
