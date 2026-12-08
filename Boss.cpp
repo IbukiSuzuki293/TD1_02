@@ -4,6 +4,12 @@
 #include <math.h>
 #include <random>
 
+namespace {
+    constexpr float kPlayerW = 64.0f;
+    constexpr float kPlayerH = 64.0f;
+    constexpr float kFloorY = 640.0f;
+}
+
 //当たり判定用
 bool CheckRectCollision(const Rect& a, const Rect& b) {
     return (a.left < b.right &&
@@ -48,7 +54,8 @@ void Boss::ChangeState(MODE nextMode) {
 
 void Boss::SelectNextAttack(Vector2 playerPos) {
     float bossCenterX = body.local.x + (body.width * 0.5f);
-    float distance = std::abs(playerPos.x - bossCenterX);
+    float playerCenterX = playerPos.x + kPlayerW * 0.5f;
+    float distance = std::abs(playerCenterX - bossCenterX);
 
     if (distance > 400.0f) {
         // 遠ければ「近づく」か「遠距離攻撃」
@@ -99,11 +106,13 @@ void Boss::DecideNextAttack(Vector2 playerPos) {
         float range; // 反応する横幅の広さ
     };
 
+    float playerCenterX = playerPos.x + kPlayerW * 0.5f;
+
     PartInfo parts[] = {
-        { AttackMODE::RightArmDrop, std::abs(playerPos.x - (rightArm.world.x + rightArm.width * 0.5f)), rightArm.world.y, 80.0f },
-        { AttackMODE::LeftArmDrop,  std::abs(playerPos.x - (leftArm.world.x + leftArm.width * 0.5f)), leftArm.world.y,  80.0f },
-        { AttackMODE::RightLegDrop, std::abs(playerPos.x - (rightLeg.world.x + rightLeg.width * 0.5f)), rightLeg.world.y, 64.0f },
-        { AttackMODE::LeftLegDrop,  std::abs(playerPos.x - (leftLeg.world.x + leftLeg.width * 0.5f)), leftLeg.world.y,  64.0f }
+        { AttackMODE::RightArmDrop, std::abs(playerCenterX - (rightArm.world.x + rightArm.width * 0.5f)), rightArm.world.y, 80.0f },
+        { AttackMODE::LeftArmDrop,  std::abs(playerCenterX - (leftArm.world.x + leftArm.width * 0.5f)),  leftArm.world.y,  80.0f },
+        { AttackMODE::RightLegDrop, std::abs(playerCenterX - (rightLeg.world.x + rightLeg.width * 0.5f)), rightLeg.world.y, 64.0f },
+        { AttackMODE::LeftLegDrop,  std::abs(playerCenterX - (leftLeg.world.x + leftLeg.width * 0.5f)),  leftLeg.world.y,  64.0f }
     };
     
     AttackMODE bestAttack = AttackMODE::LONG;
@@ -158,10 +167,10 @@ void Boss::OnEnterAttack(Vector2 playerPos) {
     float groundY = 64.0f;
     switch (currentAttack) {
     case AttackMODE::RightArmDrop: //右腕
-        rightArm.StartMove(rightArm.local.x, 160.0f, 60.0f, Easing::InBack);
+        rightArm.StartMove(rightArm.local.x, 400.0f, 60.0f, Easing::InBack);
         break;
     case AttackMODE::LeftArmDrop:  //左腕
-        leftArm.StartMove(leftArm.local.x, 160.0f, 60.0f, Easing::InBack);
+        leftArm.StartMove(leftArm.local.x, 400.0f, 60.0f, Easing::InBack);
         break;
     case AttackMODE::RightLegDrop: //右足
         rightLeg.StartMove(rightLeg.local.x, groundY, 60.0f, Easing::InBack);
@@ -181,21 +190,17 @@ void Boss::OnEnterAttack(Vector2 playerPos) {
 //位置を戻すとき用
 void Boss::OnExitAttack() {
     switch (currentAttack) {
-    case AttackMODE::SHORT:
-        // 近接攻撃の移動や判定処理
-
+    case AttackMODE::RightArmDrop: // 右腕
+        rightArm.StartMove(rightArm.local.x, kFloorY - body.world.y - rightArm.height, 60.0f, Easing::InBack);
         break;
-    case AttackMODE::RightArmDrop: //右腕
-        rightArm.StartReturnMove(60.0f, Easing::OutQuad);
+    case AttackMODE::LeftArmDrop:  // 左腕
+        leftArm.StartMove(leftArm.local.x, kFloorY - body.world.y - leftArm.height, 60.0f, Easing::InBack);
         break;
-    case AttackMODE::LeftArmDrop://左腕
-        leftArm.StartReturnMove(60.0f, Easing::OutQuad);
+    case AttackMODE::RightLegDrop: // 右足
+        rightLeg.StartMove(rightLeg.local.x, kFloorY - body.world.y - rightLeg.height, 60.0f, Easing::InBack);
         break;
-    case AttackMODE::RightLegDrop: //右足
-        rightLeg.StartReturnMove(60.0f, Easing::OutQuad);
-        break;
-    case AttackMODE::LeftLegDrop:  //左足
-        leftLeg.StartReturnMove(60.0f, Easing::OutQuad);
+    case AttackMODE::LeftLegDrop:  // 左足
+        leftLeg.StartMove(leftLeg.local.x, kFloorY - body.world.y - leftLeg.height, 60.0f, Easing::InBack);
         break;
     case AttackMODE::LONG:  //遠距離攻撃
 
@@ -227,8 +232,10 @@ void Boss::ShootBullet(Vector2 targetPos) {
     bullet_.pos.y = body.world.y + (body.height * 0.5f) - (bullet_.height * 0.5f);
 
     // ボスからプレイヤーへの方向ベクトルを計算
-    float dx = targetPos.x - bullet_.pos.x;
-    float dy = targetPos.y - bullet_.pos.y;
+    float bulletCx = bullet_.pos.x + bullet_.width * 0.5f;
+    float bulletCy = bullet_.pos.y + bullet_.height * 0.5f;
+    float dx = (targetPos.x + kPlayerW * 0.5f) - bulletCx;
+    float dy = (targetPos.y + kPlayerH * 0.5f) - bulletCy;
     float length = std::hypot(dx, dy);
 
     float bulletSpeed = 350.0f; // 重めの弾なので少しゆっくり
@@ -326,6 +333,17 @@ void Boss::Update(const Vector2& playerPos, float deltaTime) {
     UpdateBullet(deltaTime, playerPos, 64.0f, 64.0f);
     //全パーツの位置更新
     body.Update(deltaTime);
+}
+
+int Boss::GetPlatforms(Rect* out, int maxCount) const {
+    const BodyPart* parts[] = { &body, &rightArm, &leftArm };
+    int n = 0;
+    for (const BodyPart* p : parts) {
+        if (n >= maxCount) break;
+        out[n++] = { p->world.x, p->world.y,
+                     p->world.x + p->width, p->world.y + p->height };
+    }
+    return n;
 }
 
 void Boss::Draw() {

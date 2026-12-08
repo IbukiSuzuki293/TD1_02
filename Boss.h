@@ -108,7 +108,8 @@ public:
     void OnExitAttack();
     void Update(const Vector2& player, float deltaTime);
     void Draw();
-    
+
+    int GetPlatforms(Rect* out, int maxCount) const;
     //近接でどこのパーツ落とすか？
     void shortPartWhereAttack();
     void DecideNextAttack(Vector2 playerPos);

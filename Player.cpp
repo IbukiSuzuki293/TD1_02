@@ -243,6 +243,48 @@ void Player::AnimUpdate()
 	isMoving_ = false;
 }
 
+void Player::LandOnPlatforms(const Rect* platforms, int count)
+{
+	const float kLandTolerance = 20.0f;
+
+	if (ridingId_ >= 0) {
+		bool stillRiding = false;
+		if (ridingId_ < count && isGrounded_) {
+			const Rect& r = platforms[ridingId_];
+			pos_.x += r.left - ridingPrevLeft_;
+			if (pos_.x + size_.x > r.left && pos_.x < r.right) {
+				pos_.y = 704.0f + size_.y - r.top;
+				ridingPrevLeft_ = r.left;
+				stillRiding = true;
+			}
+		}
+		if (stillRiding) return;
+		ridingId_ = -1;
+		isGrounded_ = false;
+	}
+
+	// ② 落下中だけ着地判定(下からは通り抜けられる)
+	if (isGrounded_ || velocityY_ >= 0.0f) return;
+
+	float feetNow = 704.0f - pos_.y + size_.y;  // 足元のスクリーンY
+	float feetPrev = feetNow + velocityY_;      // 前フレームの足元
+
+	for (int i = 0; i < count; i++) {
+		const Rect& r = platforms[i];
+		if (pos_.x + size_.x <= r.left || pos_.x >= r.right) continue;
+
+		// 前フレームは上面より上にいて、今フレームで上面に届いた
+		if (feetNow >= r.top && feetPrev <= r.top + kLandTolerance) {
+			pos_.y = 704.0f + size_.y - r.top;
+			velocityY_ = 0.0f;
+			isGrounded_ = true;
+			ridingId_ = i;
+			ridingPrevLeft_ = r.left;
+			return;
+		}
+	}
+}
+
 void Player::Draw(float facing, int combo) const
 {
 	int left = (int)pos_.x;

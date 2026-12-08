@@ -102,6 +102,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 	SceneManager sceneManager;
 
+	
+
 	Scene previousScene = sceneManager.GetCurrentScene();
 	int titleBgmHandle = Novice::LoadAudio("./Resources/Sounds/title.mp3");
 	int tutorialBgmHandle = Novice::LoadAudio("./Resources/Sounds/tutorial.mp3");
@@ -124,7 +126,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		///
 		
 		//ボスの倍速　この数値を増やすとボスが機敏になります
-		boss.Update(player.GetPos(), bosTimer);
+		
 		///	
 		//ステージの描画
 
@@ -154,9 +156,15 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					sceneManager.RequestChange(Scene::GameClear);
 				}
 
-				boss.Update(0.02f);
+				Vector2 playerScreenPos = player.GetScreenPos();
+				boss.Update(playerScreenPos, bosTimer);
 
 				UpdatePlayerAndAttack(player, attack, stage, weaponUI, facing, keys, preKeys);
+
+				// ボスの胴体・腕に乗る
+				Rect platforms[3];
+				int platformCount = boss.GetPlatforms(platforms, 3);
+				player.LandOnPlatforms(platforms, platformCount);
 
 				break;
 			}
@@ -176,6 +184,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		}
 		sceneManager.Update();
 		if (previousScene != sceneManager.GetCurrentScene()) {
+			player.ReleasePlatform();
 			previousScene = sceneManager.GetCurrentScene();
 			switch (previousScene) {
 			case Scene::Title:
