@@ -30,6 +30,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	float facing = 1.0f;
 
 	Boss boss;
+	float bosTimer = 0.02f;
 	// ウィンドウの×ボタンが押されるまでループ
 	while (Novice::ProcessMessage() == 0) {
 		// フレームの開始
@@ -45,7 +46,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		///
 		
 		//ボスの倍速　この数値を増やすとボスが機敏になります
-		boss.Update(0.02f);
+		boss.Update(player.GetPos(), bosTimer);
 
 		bool isSpecialStunned = attack.IsSpecialAttacking();
 		bool isAttacking = attack.IsAttacking();
@@ -95,6 +96,11 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			// }
 		}
 
+		///  ボス  ///
+		// 1. 挙動
+		
+
+		
 
 		///
 		/// ↑更新処理ここまで
@@ -103,7 +109,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		///
 		/// ↓描画処理ここから
 		///
-		player.Draw();
+		
 
 		boss.Draw();
 		
