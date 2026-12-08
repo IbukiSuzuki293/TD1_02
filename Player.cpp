@@ -8,38 +8,42 @@ namespace
 		int frameCount;
 		int interval;
 		bool loop;
+		const int* frameTimes;
 	};
 
+	const int kPileFrameTimes[4] = { 10, 10, 20, 40 };
+	const int kArrowFrameTimes[2] = { 10, 14 };
+
 	const AnimData kAnims[] =
-	{ 
+	{
 		//stand
-		{0, 4, 15, true},
+		{0, 4, 15, true, nullptr},
 		//walk
-		{1, 4, 15, true},
+		{1, 4, 15, true, nullptr},
 		//dodge
-		{2, 1, 60, true},
+		{2, 1, 60, true, nullptr},
 		//up
-		{3, 1, 15, false},
+		{3, 1, 15, false, nullptr},
 		//down
-		{4, 1, 15, true},
+		{4, 1, 15, true, nullptr},
 		//sword
-		{5, 4, 15, true},
+		{5, 4, 15, true, nullptr},
 		//bow
-		{6, 4, 15, false},
+		{6, 4, 15, false, kArrowFrameTimes},
 		//pile
-		{7, 4, 15, false},
+		{7, 4, 40, false, kPileFrameTimes},
 	};
 }
 Player::Player() : pos_{ 640.0f, kGroundY_ }
 {
 	textureHandleStand_ = Novice::LoadTexture("./Resources/stand.png");
 	textureHandleRun_ = Novice::LoadTexture("./Resources/run.png");
-	//textureHandleDodge_ = Novice::LoadTexture("./Resources/dodge.png");
+	textureHandleDodge_ = Novice::LoadTexture("./Resources/dodge.png");
 	textureHandleUp_ = Novice::LoadTexture("./Resources/up.png");
 	textureHandleDown_ = Novice::LoadTexture("./Resources/down.png");
-	//textureHandleSword_ = Novice::LoadTexture("./Resources/sword.png");
-	//textureHandleBow_ = Novice::LoadTexture("./Resources/bow.png");
-	//textureHandlePile_ = Novice::LoadTexture("./Resources/pile.png");
+	textureHandleSword_ = Novice::LoadTexture("./Resources/attack.png");
+	textureHandleBow_ = Novice::LoadTexture("./Resources/arrow.png");
+	textureHandlePile_ = Novice::LoadTexture("./Resources/urth.png");
 }
 
 void Player::Move(const Vector2& delta)
@@ -77,100 +81,24 @@ void Player::Dodge(float facing)
 	}
 }
 
-void Player::SetAttackingMotion(bool isAttacking, WeaponType weaponType)
+void Player::SetAttackingMotion(bool isAttacking, WeaponType weaponType, bool isRecovery)
 {
 	isAttacking_ = isAttacking;
 	weaponType_ = weaponType;
+	isRecovery_ = isRecovery;
 }
+
+
 
 void Player::Update(MapChip& mapChip)
 {
-	AnimaState next = AnimaState::stand;
-	if (isAttacking_)
-	{
-		switch (weaponType_)
-		{
-		case WeaponType::Sword: next = AnimaState::sword; break;
-		case WeaponType::Bow: next = AnimaState::bow; break;
-		case WeaponType::PileBunker: next = AnimaState::pile; break;
-		}
-	}
-	else if (velocityY_ > 0.0f)
-	{
-		next = AnimaState::up;
-	}
-	else if (velocityY_ < 0.0f)
-	{
-		next = AnimaState::down;
-	}
-	else if (isMoving_)
-	{
-		next = AnimaState::walk;
-	}
-	else if (isDodging_)
-	{
-		next = AnimaState::dodge;
-	}
 
-	if (next != animaState_)
-	{
-		animaState_ = next;
-		animTimer_ = 0;
-		animFrame_ = 0;
-	}
-	else
-	{
-		const AnimData& anim = kAnims[(int)animaState_];
-		animTimer_++;
-		if (animTimer_ >= kAnimInterval_)
-		{
-			animTimer_ = 0;
-			if (anim.loop)
-			{
-				animFrame_ = (animFrame_ + 1) % kMaxAnimFrames_;
-			}
-			else if (animFrame_ < anim.frameCount - 1)
-			{
-				animFrame_++;
-			}
-		}
-	}
-	isMoving_ = false;
-	
 
 	// クールタイムのカウントダウン
 	if (dodgeCooldown_ > 0) {
 		dodgeCooldown_--;
 	}
 
-	
-
-	// 回避中の移動処理
-	//if (isDodging_) {
-	//	const int kDodgeDuration = 10;                             // 回避にかかるフレーム数
-	//	const float kDodgeDistance = size_.x * 3.0f;                // プレイヤー3つ分
-	//	const float kDodgeSpeed = kDodgeDistance / kDodgeDuration; // 1フレームあたりの移動量
-
-	//	pos_.x += dodgeDir_ * kDodgeSpeed;
-	//	dodgeTimer_++;
-
-	//	if (dodgeTimer_ >= kDodgeDuration) {
-	//		isDodging_ = false;
-	//		dodgeCooldown_ = 15; // 連続回避を防ぐクールタイム
-	//	}
-	//}
-
-	/*if (!isGrounded_ && !isDodging_) {
-		const float kGravity = 0.8f;
-		velocityY_ -= kGravity;
-		pos_.y += velocityY_;
-
-		if (pos_.y <= kGroundY_) {
-			pos_.y = kGroundY_;
-			velocityY_ = 0.0f;
-			isGrounded_ = true;
-		}
-	}*/
 	//壁の当たり判定
 	float moveX = moveInputX_;
 	moveInputX_ = 0.0f;
@@ -199,7 +127,7 @@ void Player::Update(MapChip& mapChip)
 		int chipX = static_cast<int>((nextX + size_.x - 1) / 64.0f);
 		int chipY1 = screenTop / 64;
 		int chipY2 = (screenBottom - 1) / 64;
-		
+
 		if (mapChip.IsSolid(chipX, chipY1) ||
 			mapChip.IsSolid(chipX, chipY2)) {
 			//壁の左側で止める
@@ -256,11 +184,108 @@ void Player::Update(MapChip& mapChip)
 		//判定後の座標を反映
 		pos_.y = nextY;
 	}
+
+
 }
 
+void Player::AnimUpdate()
+{
 
+	AnimaState next = AnimaState::stand;
+	if (isAttacking_)
+	{
+		switch (weaponType_)
+		{
+		case WeaponType::Sword: next = AnimaState::sword; break;
+		case WeaponType::Bow: next = AnimaState::bow; break;
+		case WeaponType::PileBunker: next = AnimaState::pile; break;
+		}
+	}
+	else if (velocityY_ > 0.0f)
+	{
+		next = AnimaState::up;
+	}
+	else if (velocityY_ < 0.0f)
+	{
+		next = AnimaState::down;
+	}
+	else if (isMoving_)
+	{
+		next = AnimaState::walk;
+	}
+	else if (isDodging_)
+	{
+		next = AnimaState::dodge;
+	}
 
-void Player::Draw(float facing) const
+	if (next != animaState_)
+	{
+		animaState_ = next;
+		animTimer_ = 0;
+		animFrame_ = 0;
+	}
+	else
+	{
+		const AnimData& anim = kAnims[(int)animaState_];
+		animTimer_++;
+
+		int duration = anim.frameTimes ? anim.frameTimes[animFrame_] : anim.interval;
+
+		if (animTimer_ >= duration)
+		{
+			animTimer_ = 0;
+			if (anim.loop)
+				animFrame_ = (animFrame_ + 1) % anim.frameCount;
+			else if (animFrame_ < anim.frameCount - 1)
+				animFrame_++;
+		}
+	}
+	isMoving_ = false;
+}
+
+void Player::LandOnPlatforms(const Rect* platforms, int count)
+{
+	const float kLandTolerance = 20.0f;
+
+	if (ridingId_ >= 0) {
+		bool stillRiding = false;
+		if (ridingId_ < count && isGrounded_) {
+			const Rect& r = platforms[ridingId_];
+			pos_.x += r.left - ridingPrevLeft_;
+			if (pos_.x + size_.x > r.left && pos_.x < r.right) {
+				pos_.y = 704.0f + size_.y - r.top;
+				ridingPrevLeft_ = r.left;
+				stillRiding = true;
+			}
+		}
+		if (stillRiding) return;
+		ridingId_ = -1;
+		isGrounded_ = false;
+	}
+
+	// ② 落下中だけ着地判定(下からは通り抜けられる)
+	if (isGrounded_ || velocityY_ >= 0.0f) return;
+
+	float feetNow = 704.0f - pos_.y + size_.y;  // 足元のスクリーンY
+	float feetPrev = feetNow + velocityY_;      // 前フレームの足元
+
+	for (int i = 0; i < count; i++) {
+		const Rect& r = platforms[i];
+		if (pos_.x + size_.x <= r.left || pos_.x >= r.right) continue;
+
+		// 前フレームは上面より上にいて、今フレームで上面に届いた
+		if (feetNow >= r.top && feetPrev <= r.top + kLandTolerance) {
+			pos_.y = 704.0f + size_.y - r.top;
+			velocityY_ = 0.0f;
+			isGrounded_ = true;
+			ridingId_ = i;
+			ridingPrevLeft_ = r.left;
+			return;
+		}
+	}
+}
+
+void Player::Draw(float facing, int combo) const
 {
 	int left = (int)pos_.x;
 	int top = (int)pos_.y * -1 + 704;
@@ -281,19 +306,35 @@ void Player::Draw(float facing) const
 	int srcX = animFrame_ * kSrcWidth_;
 	int srcY = anim.row * kSrcHeight_;
 
+	int idx = 0;
 	int texture = textureHandleStand_;
 	switch (animaState_)
 	{
+	case AnimaState::sword:
+		texture = textureHandleSword_;
+		idx = combo - 1;
+		if (idx < 0)
+		{
+			idx = 0;
+		}
+		if (idx >= kMaxCombo)
+		{
+			idx = kMaxCombo - 1;
+		}
+		// コンボ1段につき2枚(攻撃中、後隙)
+		srcX = (idx * 2 + (isRecovery_ ? 1 : 0)) * kSrcWidth_;
+		break;
+	case AnimaState::bow: texture = textureHandleBow_; break;
+	case AnimaState::pile: texture = textureHandlePile_; break;
 	case AnimaState::walk: texture = textureHandleRun_; break;
+	case AnimaState::dodge: texture = textureHandleDodge_; break;
 	case AnimaState::up: texture = textureHandleUp_; break;
 	case AnimaState::down: texture = textureHandleDown_; break;
 	default:
 		break;
 	}
-	/*else if (isAttacking_)
-	{
-	}*/
-	
+
+
 	Novice::DrawQuad(
 		x1, top,       // 左上
 		x2, top,      // 右上
@@ -304,5 +345,4 @@ void Player::Draw(float facing) const
 		texture,
 		WHITE
 	);
-
 }
