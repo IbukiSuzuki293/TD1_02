@@ -28,7 +28,28 @@ bool CheckRectCollision(const Rect& a, const Rect& b) {
             a.top < b.bottom &&
             a.bottom > b.top);
 }
+void Boss::Initialize() {
+    hp_ = kMaxHp;
+    timer = 0.0f;
+    currentMode = MODE::Idle;
+    currentAttack = AttackMODE::NONE;
+    //ダメージ
+    hitDamage_ = 0;
+    //移動関連
+    t_ = 0.0f;
+    t = 0.0f;
+    isMoving_ = false;
 
+    bullet_ = {};
+
+    body.ResetPosition();
+    head.ResetPosition();
+    rightArm.ResetPosition();
+    leftArm.ResetPosition();
+    leftLeg.ResetPosition();
+    rightLeg.ResetPosition();
+    body.Update(0.0f);
+}
 Boss::Boss() {
     // 胴体を親として各パーツを接続
     body.AddChild(&head);
@@ -357,7 +378,6 @@ void Boss::Update(const Vector2& playerPos, float deltaTime) {
     rightLeg.UpdateMove();
     leftLeg.UpdateMove();
 
-    UpdateBullet(deltaTime, playerPos, 64.0f, 64.0f);
     bool bulletHit = UpdateBullet(deltaTime, playerPos, 64.0f, 64.0f);
     //全パーツの位置更新
     body.Update(deltaTime);

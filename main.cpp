@@ -165,13 +165,17 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			case Scene::Title:
 				if (Novice::CheckHitKey(DIK_SPACE)) {
 					sceneManager.RequestChange(Scene::Tutorial);
+					player.Initialize();
+					attack.Initialize();
 				}
 				break;
 				//チュートリアル
 			case Scene::Tutorial:
 				if (!preKeys[DIK_RETURN] && keys[DIK_RETURN]) {
 					sceneManager.RequestChange(Scene::Boss);
+					
 				}
+				
 				UpdatePlayerAndAttack(player, attack, stage, weaponUI, facing, keys, preKeys);
 				CheckAttackHitDummy(attack, player, dummy, facing);
 				dummy.Update();
@@ -184,7 +188,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				if (Novice::CheckHitKey(DIK_R)) {
 					sceneManager.RequestChange(Scene::GameClear);
 				}
-
+				
 				Vector2 playerScreenPos = player.GetScreenPos();
 				boss.Update(playerScreenPos, bosTimer);
 				int bossDamage = boss.GetHitDamage();
@@ -203,6 +207,11 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 				if (boss.IsDead()) {
 					sceneManager.RequestChange(Scene::GameClear);
+					/*player.Initialize();
+					boss.Initialize();
+					attack.Initialize();
+					facing = 1.5f;
+					bosTimer = 0.02f;*/
 				}
 
 				break;
@@ -231,9 +240,20 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				break;
 			case Scene::Tutorial:
 				stage.ChangeStage(StageType::Tutorial);
+				player.Initialize();
+				boss.Initialize();
+				attack.Initialize();
+				facing = 1.0f;
+				bosTimer = 0.02f;
+				
 				break;
 			case Scene::Boss:
 				stage.ChangeStage(StageType::Boss);
+				player.Initialize();
+				boss.Initialize();
+				attack.Initialize();
+				facing = 1.0f;
+				bosTimer = 0.02f;
 				break;
 			case Scene::GameClear:
 				stage.ChangeStage(StageType::Clear);

@@ -9,6 +9,7 @@ class Player
 {
 public:
 	Player();
+	void Initialize();
 	void Move(const Vector2& delta);
 	void Jump();
 	void Dodge(float facing);
