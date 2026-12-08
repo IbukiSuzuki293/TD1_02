@@ -5,12 +5,15 @@ void Stage::Initialize() {
 	mapChip.Initialize();
 
 	//最初はチュートリアルを表示
-	ChangeStage(StageType::Tutorial);
+	ChangeStage(StageType::Titole);
 }
 
 void Stage::ChangeStage(StageType type) {
 	currentStage = type;
 	switch (currentStage) {
+	case StageType::Titole:
+		mapChip.SetBackground(BackgroundType::Titole);
+		break;
 	case StageType::Tutorial:
 
 		//チュートリアル用のCSVを読み込み
@@ -27,12 +30,23 @@ void Stage::ChangeStage(StageType type) {
 		);
 		mapChip.SetBackground(BackgroundType::Boss);
 		break;
+	case StageType::Clear:
+		mapChip.SetBackground(BackgroundType::Clear);
+		break;
+	case StageType::Over:
+		mapChip.SetBackground(BackgroundType::Over);
+		break;
 	}
 }
 void Stage::Update(Player& player) {
 	player.Update(mapChip);
 }
 void Stage::Draw() {
+	bool drawMap = false;
+	if (currentStage == StageType::Tutorial ||
+		currentStage == StageType::Boss) {
+		drawMap = true;
+	}
 	//マップの描画をします
-	mapChip.Draw();
+	mapChip.Draw(drawMap);
 }

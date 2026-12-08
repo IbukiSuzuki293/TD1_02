@@ -16,7 +16,12 @@ void MapChip::Initialize() {
 	tutorialBackgroundHandle =
 		Novice::LoadTexture(
 			"./Resources/Images/TutorilBackGround.png");
-
+	titoleBackgroundHandle = 
+		Novice::LoadTexture("./Resources/Images/Title.png");
+	overBackgroundHandle =
+		Novice::LoadTexture("./Resources/Images/GameOver.png");
+	clearBackgroundHandle =
+		Novice::LoadTexture("./Resources/Images/Clear.png");
 	mapTextureHandle = tutorialBackgroundHandle;
 }
 
@@ -63,20 +68,32 @@ void MapChip::LoadMap(const char* fileName) {
 }
 void MapChip::SetBackground(BackgroundType type) {
 	switch (type) {
+	case BackgroundType::Titole:
+		mapTextureHandle = titoleBackgroundHandle;
+		break;
 	case BackgroundType::Tutorial:
 		mapTextureHandle = tutorialBackgroundHandle;
 		break;
 	case BackgroundType::Boss:
 		mapTextureHandle = bossBackgroundHandle;
+		break;
+	case BackgroundType::Clear:
+		mapTextureHandle = clearBackgroundHandle;
+		break;
+	case BackgroundType::Over:
+		mapTextureHandle = overBackgroundHandle;
+		break;
 
 	}
 }
-void MapChip::Draw() {
+void MapChip::Draw(bool drawMap) {
 
 		Novice::DrawSprite(
 			0, 0, mapTextureHandle,
 			1.0f, 1.0f, 0.0f, WHITE);
-
+		if (!drawMap) {
+			return;
+	}
 	for (int y = 0;y < mapHeight;y++) {
 		for (int x = 0; x < mapWidth;x++) {
 			//タイルの番号から空白かの判断

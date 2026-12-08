@@ -167,11 +167,20 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			if (previousScene != sceneManager.GetCurrentScene()) {
 				previousScene = sceneManager.GetCurrentScene();
 				switch (previousScene) {
+				case Scene::Title:
+					stage.ChangeStage(StageType::Titole);
+					break;
 				case Scene::Tutorial:
 					stage.ChangeStage(StageType::Tutorial);
 					break;
 				case Scene::Boss:
 					stage.ChangeStage(StageType::Boss);
+					break;
+				case Scene::GameClear:
+					stage.ChangeStage(StageType::Clear);
+					break;
+				case Scene::GameOver:
+					stage.ChangeStage(StageType::Over);
 					break;
 				default:
 					break;
@@ -187,6 +196,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			switch (sceneManager.GetCurrentScene()) {
 			case Scene::Title:
 				//タイトルの描画
+				stage.Draw();
 				break;
 			case Scene::Tutorial:
 				//タイトルの描画
@@ -211,11 +221,11 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				break;
 			case Scene::GameOver:
 				//ゲームオーバーの描画
-				Novice::DrawBox(0, 0, 1280, 704, 0.0f, BLACK, kFillModeSolid);
+				stage.Draw();
 				break;
 			case Scene::GameClear:
 				//ゲームクリアの描画
-				Novice::DrawBox(0, 0, 1280, 704, 0.0f, RED, kFillModeSolid);
+				stage.Draw();
 				break;
 			}
 

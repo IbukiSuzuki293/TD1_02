@@ -2,8 +2,11 @@
 #include <vector>
 #include "Vector2.h"
 enum class BackgroundType {
+	Titole,
 	Tutorial,
-	Boss
+	Boss,
+	Clear,
+	Over
 };
 class MapChip{
 public:
@@ -14,7 +17,7 @@ public:
 	//シーン切り替えの対応
 	void SetBackground(BackgroundType type);
 	//マップ描画
-	void Draw();
+	void Draw(bool drawMap);
 	//マップの当たり判定
 	bool IsSolid(int x, int y);
 private:
@@ -27,6 +30,9 @@ private:
 	int mapTextureHandle = -1;
 	int tutorialBackgroundHandle = -1;
 	int bossBackgroundHandle = -1;
+	int titoleBackgroundHandle = -1;
+	int overBackgroundHandle = -1;
+	int clearBackgroundHandle = -1;
 	//マップサイズ
 	int mapWidth = 0;
 	int mapHeight = 0;
