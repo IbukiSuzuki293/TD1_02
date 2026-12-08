@@ -84,9 +84,12 @@ private:
 
     //遠距離系の関数
     BossBullet bullet_;
+    int bulletTexture_ = -1;
 
     void ShootBullet(Vector2 targetPos);
-    void UpdateBullet(float deltaTime, Vector2 playerPos, float playerWidth, float playerHeight);
+    bool UpdateBullet(float deltaTime, Vector2 playerPos, float playerWidth, float playerHeight);
+    bool CheckPartHit(const Rect& playerRect) const;
+    int hitDamage_ = 0;
     void DrawBullet();
 
 public:
@@ -108,12 +111,14 @@ public:
     void OnExitAttack();
     void Update(const Vector2& player, float deltaTime);
     void Draw();
-    
+
+    int GetPlatforms(Rect* out, int maxCount) const;
     //近接でどこのパーツ落とすか？
     void shortPartWhereAttack();
     void DecideNextAttack(Vector2 playerPos);
 
     //当たり判定
+    int GetHitDamage() const { return hitDamage_; }
 
     //イージング変数リセット用
     void startMove();

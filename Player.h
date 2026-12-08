@@ -3,6 +3,7 @@
 #include "Vector2.h"
 #include "Attack.h"
 #include "MapChip.h"
+#include "BodyPart.h"
 
 class Player
 {
@@ -16,6 +17,7 @@ public:
 	void Draw(float facing, int combo) const;
 	Vector2 GetPos() const { return pos_; }
 	Vector2 GetSize() const { return size_; }
+	Vector2 GetScreenPos() const { return { pos_.x, 704.0f - pos_.y }; }
 	void GetHitbox(Vector2& outPos, Vector2& outSize) const
 	{
 		outPos = pos_;
@@ -28,10 +30,13 @@ public:
 	int GetMaxHp() const { return kMaxHp; }
 	void TakeDamage(int damage)
 	{
+		if (invincibleTimer_ > 0 || isDodging_) return;
 		hp_ -= damage;
 		if (hp_ < 0) hp_ = 0;
+		invincibleTimer_ = kInvincibleFrames;
 	}
-	
+	void LandOnPlatforms(const Rect* platforms, int count);
+	void ReleasePlatform() { if (ridingId_ >= 0) { ridingId_ = -1; isGrounded_ = false; } }
 private:
 	enum class AnimaState
 	{
@@ -74,12 +79,15 @@ private:
 	int animTimer_ = 0;
 	int animFrame_ = 0;
 	int comboCount_ = 0;
+	int ridingId_ = -1;
+	float ridingPrevLeft_ = 0.0f;
 	const int kMaxCombo = 3;
+	static constexpr int kInvincibleFrames = 90;
+	int invincibleTimer_ = 0;
 	static constexpr int kAnimInterval_ = 15;
 	static constexpr int kSrcWidth_ = 64;
 	static constexpr int kSrcHeight_ = 64;
 	static constexpr int kMaxAnimFrames_ = 4;
-	
 	float moveInputX_ = 0.0f;
 };
 
