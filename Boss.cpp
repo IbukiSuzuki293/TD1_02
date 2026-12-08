@@ -164,19 +164,18 @@ void Boss::OnEnterAttack(Vector2 playerPos) {
     leftLeg.ResetPosition();
     head.ResetPosition();
 
-    float groundY = 64.0f;
     switch (currentAttack) {
     case AttackMODE::RightArmDrop: //右腕
-        rightArm.StartMove(rightArm.local.x, 160.0f, 60.0f, Easing::InBack);
+        rightArm.StartMove(rightArm.local.x, kFloorY - body.world.y - rightArm.height, 60.0f, Easing::InBack);
         break;
     case AttackMODE::LeftArmDrop:  //左腕
-        leftArm.StartMove(leftArm.local.x, 160.0f, 60.0f, Easing::InBack);
+        leftArm.StartMove(leftArm.local.x, kFloorY - body.world.y - leftArm.height, 60.0f, Easing::InBack);
         break;
     case AttackMODE::RightLegDrop: //右足
-        rightLeg.StartMove(rightLeg.local.x, groundY, 60.0f, Easing::InBack);
+        rightLeg.StartMove(rightLeg.local.x, kFloorY - body.world.y - rightLeg.height, 60.0f, Easing::InBack);
         break;
     case AttackMODE::LeftLegDrop:  //左足
-        leftLeg.StartMove(leftLeg.local.x, groundY, 60.0f, Easing::InBack);
+        leftLeg.StartMove(leftLeg.local.x, kFloorY - body.world.y - leftLeg.height, 60.0f, Easing::InBack);
         break;
     case AttackMODE::LONG:  //遠距離攻撃
         ShootBullet(playerPos);
@@ -190,24 +189,28 @@ void Boss::OnEnterAttack(Vector2 playerPos) {
 //位置を戻すとき用
 void Boss::OnExitAttack() {
     switch (currentAttack) {
-    case AttackMODE::RightArmDrop: // 右腕
-        rightArm.StartMove(rightArm.local.x, kFloorY - body.world.y - rightArm.height, 60.0f, Easing::InBack);
+    case AttackMODE::SHORT:
+        // 近接攻撃の移動や判定処理
+
         break;
-    case AttackMODE::LeftArmDrop:  // 左腕
-        leftArm.StartMove(leftArm.local.x, kFloorY - body.world.y - leftArm.height, 60.0f, Easing::InBack);
+    case AttackMODE::RightArmDrop: //右腕
+        rightArm.StartReturnMove(60.0f, Easing::OutQuad);
         break;
-    case AttackMODE::RightLegDrop: // 右足
-        rightLeg.StartMove(rightLeg.local.x, kFloorY - body.world.y - rightLeg.height, 60.0f, Easing::InBack);
+    case AttackMODE::LeftArmDrop://左腕
+        leftArm.StartReturnMove(60.0f, Easing::OutQuad);
         break;
-    case AttackMODE::LeftLegDrop:  // 左足
-        leftLeg.StartMove(leftLeg.local.x, kFloorY - body.world.y - leftLeg.height, 60.0f, Easing::InBack);
+    case AttackMODE::RightLegDrop: //右足
+        rightLeg.StartReturnMove(60.0f, Easing::OutQuad);
+        break;
+    case AttackMODE::LeftLegDrop:  //左足
+        leftLeg.StartReturnMove(60.0f, Easing::OutQuad);
         break;
     case AttackMODE::LONG:  //遠距離攻撃
 
         break;
     case AttackMODE::APPROACH: //近づく
         // プレイヤーに向かって移動する処理
-        
+
         break;
         // ...他の技
     }
