@@ -93,6 +93,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	float facing = 1.0f;
 
 	Boss boss;
+	float bosTimer = 0.02f;
 
 	WeaponUI weaponUI;
 
@@ -120,6 +121,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 		///
 		/// ↓更新処理ここから
+		///
+		
+		//ボスの倍速　この数値を増やすとボスが機敏になります
+		boss.Update(player.GetPos(), bosTimer);
 		///	
 		//ステージの描画
 
@@ -219,6 +224,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 		}
 
+		///  ボス  ///
+		// 1. 挙動
+		
+
+		
+
 		///
 		/// ↑更新処理ここまで
 		///
@@ -226,6 +237,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		///
 		/// ↓描画処理ここから
 		///
+		
 		switch (sceneManager.GetCurrentScene()) {
 		case Scene::Title:
 			//タイトルの描画

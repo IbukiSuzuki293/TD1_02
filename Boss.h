@@ -1,29 +1,127 @@
 #pragma once
+#include <math.h>
+#include <map>
 #include "Vector2.h"
 #include "BodyPart.h"
+#include "Player.h"
 
+struct BossBullet {
+    Vector2 pos = {};      // 弾の左上座標
+    Vector2 velocity = {}; // 1秒あたりの移動速度
+    float width = 128.0f;
+    float height = 128.0f;
+    bool isActive = false; // 画面に存在しているか
+};
+
+//パーツが追従か独自か
+enum class PARTMODE {
+    Follow,
+    unique
+};
+
+//攻撃の流れ
 enum class MODE {
-	Idle,
-    Telegraph,
-    Attack,
-    Colldown
+    Idle,      //待機
+    Telegraph, //予備動作
+    Attack,    //攻撃
+    Colldown   //硬直
+};
+
+//攻撃の種類
+enum class AttackMODE {
+    NONE,
+    SHORT,     //近接
+    MEGASHORT, //強近接
+    RightArmDrop, //右腕
+    LeftArmDrop,  //左腕
+    RightLegDrop, //右足
+    LeftLegDrop,  //左足
+    LONG,      //遠距離
+    APPROACH   //近づく
+
+};
+
+struct AttackData {
+    float telegraphTime; // 予備動作の時間
+    float attackTime;    // 攻撃の時間
+    float cooldownTime;  // 硬直の時間
+};
+
+struct Bullet {
+    float x, y;
+    float vx, vy;
+    bool isActive = false;
 };
 
 class Boss
 {
-public:
-    BodyPart body{ 800.0f, 150.0f, 276.0f, 190.0f}; 
-    BodyPart head{ 75.0f, -100.0f, 130.0f, 80.0f}; 
-    BodyPart rightArm{ 295.0f, 0.0f, 70.0f, 150.0f}; // 胴体の右
-    BodyPart leftArm{ -90.0f, 0.0f, 70.0f, 150.0f }; // 胴体の左
-    BodyPart leftLeg{ -250.0f, 220.0f, 128.0f, 60.0f }; // 胴体の左
-    BodyPart rightLeg{ 325.0f, 220.0f, 128.0f, 60.0f }; // 胴体の右
-
+private:
+    float CalcDistance(const Vector2& a, const Vector2& b) const;
+    Vector2 GetPosition() const;
+    
+    float t = 0.0f;
+    float t_ = 0.0f;
+    bool isMoving_ = false;
+    
     float timer = 0.0f;
+    AttackMODE currentAttack = AttackMODE::NONE;
+    MODE currentMode = MODE::Idle;
+
+    std::map<AttackMODE, AttackData> attackTable = {
+        { AttackMODE::SHORT,        { 0.5f, 0.3f, 0.8f } },
+        { AttackMODE::MEGASHORT,    { 1.2f, 0.5f, 1.5f } },
+        { AttackMODE::RightArmDrop, { 0.5f, 5.0f, 1.0f } },
+        { AttackMODE::LeftArmDrop,  { 0.5f, 5.0f, 1.0f } },
+        { AttackMODE::RightLegDrop, { 0.5f, 5.0f, 1.0f } },
+        { AttackMODE::LeftLegDrop,  { 0.5f, 5.0f, 1.0f } },
+        { AttackMODE::LONG,         { 1.0f, 1.5f, 1.0f } },
+        { AttackMODE::APPROACH,     { 0.0f, 1.0f, 0.2f } },
+    };
+
+    void ChangeState(MODE nextMode);
+    void SelectNextAttack(Vector2 playerPos);
+    //void UpdateAttack(float deltaTime, Player& player);
+
+    //遠距離系の関数
+    BossBullet bullet_;
+
+    void ShootBullet(Vector2 targetPos);
+    void UpdateBullet(float deltaTime, Vector2 playerPos, float playerWidth, float playerHeight);
+    void DrawBullet();
+
+public:
+    //プレイヤーハート８
+    
+    BodyPart body{ 800.0f, 150.0f, 276.0f, 190.0f };
+    BodyPart head{ 75.0f, -100.0f, 130.0f, 80.0f };
+    BodyPart rightArm{ 295.0f, 0.0f, 70.0f, 150.0f }; // 胴体の右
+    BodyPart leftArm{ -90.0f, 0.0f, 70.0f, 150.0f }; // 胴体の左
+    BodyPart leftLeg{ -7.0f, 220.0f, 128.0f, 60.0f }; // 胴体の左
+    BodyPart rightLeg{ 157.0f, 220.0f, 128.0f, 60.0f }; // 胴体の右
+
     
     Boss();
+    //予備動作用関数
+    void UpdateTegraph();
 
-    void Update(float deltaTime);
+    void OnEnterAttack(Vector2 playerPos);
+    void OnExitAttack();
+    void Update(const Vector2& player, float deltaTime);
     void Draw();
-};
+    
+    //近接でどこのパーツ落とすか？
+    void shortPartWhereAttack();
+    void DecideNextAttack(Vector2 playerPos);
 
+    //当たり判定
+
+    //イージング変数リセット用
+    void startMove();
+    
+    //ボス遠距離発射
+    //void shootAtBoss(Vector2 playerPos, Vector2 headPos);
+
+}; 
+
+//腕が下まで落ち切らない
+//遠距離発動する距離がおかしい
