@@ -32,7 +32,7 @@ Attack::Attack()
 
 	swordSe_ = Novice::LoadAudio("./Resources/Sounds/sword.mp3");
 	bowSe_ = Novice::LoadAudio("./Resources/Sounds/bow.mp3");
-	/*pileSe_ = Novice::LoadAudio("./Resources/Sounds/pile.wav");*/
+	pileSe_ = Novice::LoadAudio("./Resources/Sounds/pile.mp3");
 }
 
 void Attack::SetWeapon(WeaponType type)
@@ -144,7 +144,7 @@ void Attack::Update(const Vector2& playerPos, const Vector2& playerSize, float f
 				Novice::PlayAudio(bowSe_, false, 0.6f);
 				break;
 			case WeaponType::PileBunker:
-				/*Novice::PlayAudio(pileSe_, false, 0.8f);*/
+				Novice::PlayAudio(pileSe_, false, 0.8f);
 				break;
 			default:
 				break;

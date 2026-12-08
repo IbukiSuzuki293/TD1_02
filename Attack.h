@@ -76,7 +76,7 @@ private:
 	int arrowTexture_ = -1;
 	int swordSe_ = -1;
 	int bowSe_ = -1;
-	/*int pileSe_ = -1;*/
+	int pileSe_ = -1;
 	bool hasHit_ = false;
 
 	Arrow arrows_[kMaxArrows];
