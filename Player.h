@@ -30,8 +30,10 @@ public:
 	int GetMaxHp() const { return kMaxHp; }
 	void TakeDamage(int damage)
 	{
+		if (invincibleTimer_ > 0 || isDodging_) return;
 		hp_ -= damage;
 		if (hp_ < 0) hp_ = 0;
+		invincibleTimer_ = kInvincibleFrames;
 	}
 	void LandOnPlatforms(const Rect* platforms, int count);
 	void ReleasePlatform() { if (ridingId_ >= 0) { ridingId_ = -1; isGrounded_ = false; } }
@@ -80,11 +82,12 @@ private:
 	int ridingId_ = -1;
 	float ridingPrevLeft_ = 0.0f;
 	const int kMaxCombo = 3;
+	static constexpr int kInvincibleFrames = 90;
+	int invincibleTimer_ = 0;
 	static constexpr int kAnimInterval_ = 15;
 	static constexpr int kSrcWidth_ = 64;
 	static constexpr int kSrcHeight_ = 64;
 	static constexpr int kMaxAnimFrames_ = 4;
-	
 	float moveInputX_ = 0.0f;
 };
 

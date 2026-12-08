@@ -92,7 +92,9 @@ void Player::SetAttackingMotion(bool isAttacking, WeaponType weaponType, bool is
 
 void Player::Update(MapChip& mapChip)
 {
-
+	if (invincibleTimer_ > 0) {
+		invincibleTimer_--;
+	}
 
 	// クールタイムのカウントダウン
 	if (dodgeCooldown_ > 0) {
@@ -245,6 +247,7 @@ void Player::AnimUpdate()
 
 void Player::LandOnPlatforms(const Rect* platforms, int count)
 {
+	
 	const float kLandTolerance = 20.0f;
 
 	if (ridingId_ >= 0) {
@@ -287,6 +290,10 @@ void Player::LandOnPlatforms(const Rect* platforms, int count)
 
 void Player::Draw(float facing, int combo) const
 {
+	if (invincibleTimer_ > 0 && (invincibleTimer_ / 4) % 2 == 0) {
+		return;
+	}
+
 	int left = (int)pos_.x;
 	int top = (int)pos_.y * -1 + 704;
 	int right = left + (int)size_.x;

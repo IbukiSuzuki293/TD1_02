@@ -84,9 +84,14 @@ private:
 
     //遠距離系の関数
     BossBullet bullet_;
+    int bulletTexture_ = -1;
 
     void ShootBullet(Vector2 targetPos);
-    void UpdateBullet(float deltaTime, Vector2 playerPos, float playerWidth, float playerHeight);
+    bool UpdateBullet(float deltaTime, Vector2 playerPos, float playerWidth, float playerHeight);
+    bool CheckPartHit(const Rect& playerRect) const;
+    int hitDamage_ = 0;
+    static constexpr int kMaxHp = 1500;
+    int hp_ = kMaxHp;
     void DrawBullet();
 
 public:
@@ -115,6 +120,12 @@ public:
     void DecideNextAttack(Vector2 playerPos);
 
     //当たり判定
+    int GetHitDamage() const { return hitDamage_; }
+
+    bool TakeHit(const Rect& attackRect, int damage);
+    int GetHp() const { return hp_; }
+    int GetMaxHp() const { return kMaxHp; }
+    bool IsDead() const { return hp_ <= 0; }
 
     //イージング変数リセット用
     void startMove();

@@ -8,6 +8,17 @@ namespace {
     constexpr float kPlayerW = 64.0f;
     constexpr float kPlayerH = 64.0f;
     constexpr float kFloorY = 640.0f;
+    constexpr float kBulletTexW = 128.0f;
+    constexpr float kBulletTexH = 128.0f;
+    constexpr int kBulletDamage = 1;
+    constexpr int kDropDamage = 2;
+
+    constexpr int kHeadDamageMultiplier = 2;
+
+    Rect PartRect(const BodyPart& p) {
+        return { p.world.x, p.world.y, p.world.x + p.width, p.world.y + p.height };
+    }
+
 }
 
 //当たり判定用
@@ -32,6 +43,7 @@ Boss::Boss() {
     leftArm.SetTexture("./Resources/Arm.png", 70.0f, 150.0f);
     leftLeg.SetTexture("./Resources/Leg.png", 127.0f, 60.0f);
     rightLeg.SetTexture("./Resources/Leg.png", 127.0f, 60.0f);
+    bulletTexture_ = Novice::LoadTexture("./Resources/BossBullet.png");
 }
 
 float Boss::CalcDistance(const Vector2& a, const Vector2& b) const {
@@ -53,7 +65,7 @@ void Boss::ChangeState(MODE nextMode) {
 }
 
 void Boss::SelectNextAttack(Vector2 playerPos) {
-    float bossCenterX = body.local.x + (body.width * 0.5f);
+    float bossCenterX = body.world.x + (body.width * 0.5f);
     float playerCenterX = playerPos.x + kPlayerW * 0.5f;
     float distance = std::abs(playerCenterX - bossCenterX);
 
@@ -164,19 +176,18 @@ void Boss::OnEnterAttack(Vector2 playerPos) {
     leftLeg.ResetPosition();
     head.ResetPosition();
 
-    float groundY = 64.0f;
     switch (currentAttack) {
     case AttackMODE::RightArmDrop: //右腕
-        rightArm.StartMove(rightArm.local.x, 160.0f, 60.0f, Easing::InBack);
+        rightArm.StartMove(rightArm.local.x, kFloorY - body.world.y - rightArm.height, 60.0f, Easing::InBack);
         break;
     case AttackMODE::LeftArmDrop:  //左腕
-        leftArm.StartMove(leftArm.local.x, 160.0f, 60.0f, Easing::InBack);
+        leftArm.StartMove(leftArm.local.x, kFloorY - body.world.y - leftArm.height, 60.0f, Easing::InBack);
         break;
     case AttackMODE::RightLegDrop: //右足
-        rightLeg.StartMove(rightLeg.local.x, groundY, 60.0f, Easing::InBack);
+        rightLeg.StartMove(rightLeg.local.x, kFloorY - body.world.y - rightLeg.height, 60.0f, Easing::InBack);
         break;
     case AttackMODE::LeftLegDrop:  //左足
-        leftLeg.StartMove(leftLeg.local.x, groundY, 60.0f, Easing::InBack);
+        leftLeg.StartMove(leftLeg.local.x, kFloorY - body.world.y - leftLeg.height, 60.0f, Easing::InBack);
         break;
     case AttackMODE::LONG:  //遠距離攻撃
         ShootBullet(playerPos);
@@ -190,24 +201,28 @@ void Boss::OnEnterAttack(Vector2 playerPos) {
 //位置を戻すとき用
 void Boss::OnExitAttack() {
     switch (currentAttack) {
-    case AttackMODE::RightArmDrop: // 右腕
-        rightArm.StartMove(rightArm.local.x, kFloorY - body.world.y - rightArm.height, 60.0f, Easing::InBack);
+    case AttackMODE::SHORT:
+        // 近接攻撃の移動や判定処理
+
         break;
-    case AttackMODE::LeftArmDrop:  // 左腕
-        leftArm.StartMove(leftArm.local.x, kFloorY - body.world.y - leftArm.height, 60.0f, Easing::InBack);
+    case AttackMODE::RightArmDrop: //右腕
+        rightArm.StartReturnMove(60.0f, Easing::OutQuad);
         break;
-    case AttackMODE::RightLegDrop: // 右足
-        rightLeg.StartMove(rightLeg.local.x, kFloorY - body.world.y - rightLeg.height, 60.0f, Easing::InBack);
+    case AttackMODE::LeftArmDrop://左腕
+        leftArm.StartReturnMove(60.0f, Easing::OutQuad);
         break;
-    case AttackMODE::LeftLegDrop:  // 左足
-        leftLeg.StartMove(leftLeg.local.x, kFloorY - body.world.y - leftLeg.height, 60.0f, Easing::InBack);
+    case AttackMODE::RightLegDrop: //右足
+        rightLeg.StartReturnMove(60.0f, Easing::OutQuad);
+        break;
+    case AttackMODE::LeftLegDrop:  //左足
+        leftLeg.StartReturnMove(60.0f, Easing::OutQuad);
         break;
     case AttackMODE::LONG:  //遠距離攻撃
 
         break;
     case AttackMODE::APPROACH: //近づく
         // プレイヤーに向かって移動する処理
-        
+
         break;
         // ...他の技
     }
@@ -250,15 +265,12 @@ void Boss::ShootBullet(Vector2 targetPos) {
 }
 
 //弾とプレイヤーの矩形当たり判定
-void Boss::UpdateBullet(float deltaTime, Vector2 playerPos, float playerWidth, float playerHeight) {
-    // 弾が発射されていなければ何もしない
-    if (!bullet_.isActive) return;
+bool Boss::UpdateBullet(float deltaTime, Vector2 playerPos, float playerWidth, float playerHeight) {
+    if (!bullet_.isActive) return false;
 
-    // 1. 弾をまっすぐ移動させる
     bullet_.pos.x += bullet_.velocity.x * deltaTime;
     bullet_.pos.y += bullet_.velocity.y * deltaTime;
 
-    // 2. 弾の矩形を作る
     Rect bulletRect = {
         bullet_.pos.x,
         bullet_.pos.y,
@@ -273,24 +285,39 @@ void Boss::UpdateBullet(float deltaTime, Vector2 playerPos, float playerWidth, f
         playerPos.y + playerHeight
     };
 
-    // 3. プレイヤーの矩形と当たり判定
     if (CheckRectCollision(bulletRect, playerRect)) {
-     
         bullet_.isActive = false;  // 当たったら消す
-        return;
+        return true;
     }
 
-    // 4. 画面外に出たら消す
     if (bullet_.pos.x < -100.0f || bullet_.pos.x > 1380.0f ||
         bullet_.pos.y < -100.0f || bullet_.pos.y > 820.0f) {
         bullet_.isActive = false;
     }
+    return false;
 }
 #pragma endregion
+
+bool Boss::CheckPartHit(const Rect& playerRect) const {
+    if (currentMode != MODE::Attack) return false;
+
+    const BodyPart* part = nullptr;
+    switch (currentAttack) {
+    case AttackMODE::RightArmDrop: part = &rightArm; break;
+    case AttackMODE::LeftArmDrop:  part = &leftArm;  break;
+    case AttackMODE::RightLegDrop: part = &rightLeg; break;
+    case AttackMODE::LeftLegDrop:  part = &leftLeg;  break;
+    default: return false;
+    }
+
+    if (!part->IsMoving()) return false;  // 着地後は当たり判定なし
+    return CheckRectCollision(part->GetBottomAttackRect(), playerRect);
+}
 
 //ボスの動き
 void Boss::Update(const Vector2& playerPos, float deltaTime) {
     timer += deltaTime;
+    hitDamage_ = 0;
     Vector2 bossCenter = GetPosition();
     //float distance = CalcDistance(bossCenter, playerPos);
     //float diseX = std::abs(bossCenter.x - playerPos.x);
@@ -331,8 +358,18 @@ void Boss::Update(const Vector2& playerPos, float deltaTime) {
     leftLeg.UpdateMove();
 
     UpdateBullet(deltaTime, playerPos, 64.0f, 64.0f);
+    bool bulletHit = UpdateBullet(deltaTime, playerPos, 64.0f, 64.0f);
     //全パーツの位置更新
     body.Update(deltaTime);
+
+    Rect playerRect = { playerPos.x, playerPos.y,
+                        playerPos.x + kPlayerW, playerPos.y + kPlayerH };
+    if (bulletHit) {
+        hitDamage_ = kBulletDamage;
+    }
+    if (CheckPartHit(playerRect) && hitDamage_ < kDropDamage) {
+        hitDamage_ = kDropDamage;
+    }
 }
 
 int Boss::GetPlatforms(Rect* out, int maxCount) const {
@@ -346,15 +383,41 @@ int Boss::GetPlatforms(Rect* out, int maxCount) const {
     return n;
 }
 
-void Boss::Draw() {
-    body.Draw();
-    if (bullet_.isActive) {
-        Novice::DrawBox(
-            static_cast<int>(bullet_.pos.x), 
-            static_cast<int>(bullet_.pos.y), 
-            static_cast<int>(bullet_.width), 
-            static_cast<int>(bullet_.height), 
-            0.0f, RED, kFillModeSolid
+bool Boss::TakeHit(const Rect& attackRect, int damage) {
+    if (hp_ <= 0) return false;
+
+    if (CheckRectCollision(attackRect, PartRect(head))) {
+        hp_ -= damage * kHeadDamageMultiplier;
+        if (hp_ < 0) hp_ = 0;
+        return true;
+    }
+
+    const BodyPart* parts[] = { &body, &rightArm, &leftArm, &rightLeg, &leftLeg };
+    for (const BodyPart* p : parts) {
+        if (CheckRectCollision(attackRect, PartRect(*p))) {
+            hp_ -= damage;
+            if (hp_ < 0) hp_ = 0;
+            return true;
+        }
+    }
+    return false;
+}
+
+void Boss::DrawBullet() {
+    if (!bullet_.isActive) return;
+
+    if (bulletTexture_ >= 0) {
+        Novice::DrawSprite(
+            static_cast<int>(bullet_.pos.x),
+            static_cast<int>(bullet_.pos.y),
+            bulletTexture_,
+            bullet_.width / kBulletTexW, bullet_.height / kBulletTexH,
+            0.0f, WHITE
         );
     }
+}
+
+void Boss::Draw() {
+    body.Draw();
+    DrawBullet();
 }
