@@ -86,7 +86,9 @@ private:
     BossBullet bullet_;
 
     void ShootBullet(Vector2 targetPos);
-    void UpdateBullet(float deltaTime, Vector2 playerPos, float playerWidth, float playerHeight);
+    bool UpdateBullet(float deltaTime, Vector2 playerPos, float playerWidth, float playerHeight);
+    bool CheckPartHit(const Rect& playerRect) const;
+    int hitDamage_ = 0;
     void DrawBullet();
 
 public:
@@ -115,6 +117,7 @@ public:
     void DecideNextAttack(Vector2 playerPos);
 
     //当たり判定
+    int GetHitDamage() const { return hitDamage_; }
 
     //イージング変数リセット用
     void startMove();

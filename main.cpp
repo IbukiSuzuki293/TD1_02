@@ -158,6 +158,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 				Vector2 playerScreenPos = player.GetScreenPos();
 				boss.Update(playerScreenPos, bosTimer);
+				int bossDamage = boss.GetHitDamage();
+				if (bossDamage > 0) {
+					player.TakeDamage(bossDamage);
+				}
 
 				UpdatePlayerAndAttack(player, attack, stage, weaponUI, facing, keys, preKeys);
 

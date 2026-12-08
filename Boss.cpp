@@ -8,6 +8,8 @@ namespace {
     constexpr float kPlayerW = 64.0f;
     constexpr float kPlayerH = 64.0f;
     constexpr float kFloorY = 640.0f;
+    constexpr int kBulletDamage = 1;
+    constexpr int kDropDamage = 2;
 }
 
 //当たり判定用
@@ -253,15 +255,12 @@ void Boss::ShootBullet(Vector2 targetPos) {
 }
 
 //弾とプレイヤーの矩形当たり判定
-void Boss::UpdateBullet(float deltaTime, Vector2 playerPos, float playerWidth, float playerHeight) {
-    // 弾が発射されていなければ何もしない
-    if (!bullet_.isActive) return;
+bool Boss::UpdateBullet(float deltaTime, Vector2 playerPos, float playerWidth, float playerHeight) {
+    if (!bullet_.isActive) return false;
 
-    // 1. 弾をまっすぐ移動させる
     bullet_.pos.x += bullet_.velocity.x * deltaTime;
     bullet_.pos.y += bullet_.velocity.y * deltaTime;
 
-    // 2. 弾の矩形を作る
     Rect bulletRect = {
         bullet_.pos.x,
         bullet_.pos.y,
@@ -276,24 +275,39 @@ void Boss::UpdateBullet(float deltaTime, Vector2 playerPos, float playerWidth, f
         playerPos.y + playerHeight
     };
 
-    // 3. プレイヤーの矩形と当たり判定
     if (CheckRectCollision(bulletRect, playerRect)) {
-     
         bullet_.isActive = false;  // 当たったら消す
-        return;
+        return true;
     }
 
-    // 4. 画面外に出たら消す
     if (bullet_.pos.x < -100.0f || bullet_.pos.x > 1380.0f ||
         bullet_.pos.y < -100.0f || bullet_.pos.y > 820.0f) {
         bullet_.isActive = false;
     }
+    return false;
 }
 #pragma endregion
+
+bool Boss::CheckPartHit(const Rect& playerRect) const {
+    if (currentMode != MODE::Attack) return false;
+
+    const BodyPart* part = nullptr;
+    switch (currentAttack) {
+    case AttackMODE::RightArmDrop: part = &rightArm; break;
+    case AttackMODE::LeftArmDrop:  part = &leftArm;  break;
+    case AttackMODE::RightLegDrop: part = &rightLeg; break;
+    case AttackMODE::LeftLegDrop:  part = &leftLeg;  break;
+    default: return false;
+    }
+
+    if (!part->IsMoving()) return false;  // 着地後は当たり判定なし
+    return CheckRectCollision(part->GetBottomAttackRect(), playerRect);
+}
 
 //ボスの動き
 void Boss::Update(const Vector2& playerPos, float deltaTime) {
     timer += deltaTime;
+    hitDamage_ = 0;
     Vector2 bossCenter = GetPosition();
     //float distance = CalcDistance(bossCenter, playerPos);
     //float diseX = std::abs(bossCenter.x - playerPos.x);
@@ -334,8 +348,18 @@ void Boss::Update(const Vector2& playerPos, float deltaTime) {
     leftLeg.UpdateMove();
 
     UpdateBullet(deltaTime, playerPos, 64.0f, 64.0f);
+    bool bulletHit = UpdateBullet(deltaTime, playerPos, 64.0f, 64.0f);
     //全パーツの位置更新
     body.Update(deltaTime);
+
+    Rect playerRect = { playerPos.x, playerPos.y,
+                        playerPos.x + kPlayerW, playerPos.y + kPlayerH };
+    if (bulletHit) {
+        hitDamage_ = kBulletDamage;
+    }
+    if (CheckPartHit(playerRect) && hitDamage_ < kDropDamage) {
+        hitDamage_ = kDropDamage;
+    }
 }
 
 int Boss::GetPlatforms(Rect* out, int maxCount) const {
