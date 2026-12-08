@@ -42,10 +42,15 @@ public:
 	float height = 0.0f;
 	bool isAttacking = false;
 
+	int textureHandle = -1;
+	float texW = 0.0f;   // 元画像の幅
+	float texH = 0.0f;   // 元画像の高さ
+
 	BodyPart* parent = nullptr;
 	std::vector<BodyPart*> minipart;
 
 	BodyPart(float x, float y, float w, float h);
+	void SetTexture(const char* path, float imgW, float imgH);
 	void AddChild(BodyPart* mini);
 	void Update(float deltaTime);
 	void Draw();

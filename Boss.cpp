@@ -19,6 +19,13 @@ Boss::Boss() {
     body.AddChild(&leftArm);
     body.AddChild(&leftLeg);
     body.AddChild(&rightLeg);
+
+    body.SetTexture("./Resources/body1.png", 275.0f, 190.0f);
+    head.SetTexture("./Resources/hed.png", 130.0f, 80.0f);
+    rightArm.SetTexture("./Resources/Arm1.png", 70.0f, 150.0f);
+    leftArm.SetTexture("./Resources/Arm.png", 70.0f, 150.0f);
+    leftLeg.SetTexture("./Resources/Leg.png", 127.0f, 60.0f);
+    rightLeg.SetTexture("./Resources/Leg.png", 127.0f, 60.0f);
 }
 
 float Boss::CalcDistance(const Vector2& a, const Vector2& b) const {

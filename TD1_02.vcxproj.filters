@@ -38,6 +38,15 @@
     <ClCompile Include="Stage.cpp">
       <Filter>KamataEngine\Stage</Filter>
     </ClCompile>
+    <ClCompile Include="Attack.cpp">
+      <Filter>KamataEngine</Filter>
+    </ClCompile>
+    <ClCompile Include="Ui.cpp">
+      <Filter>KamataEngine</Filter>
+    </ClCompile>
+    <ClCompile Include="SceneManager.cpp">
+      <Filter>KamataEngine</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="C:\KamataEngine\DirectXGame\audio\Audio.h">
@@ -129,5 +138,8 @@
     <ClInclude Include="Stage.h">
       <Filter>KamataEngine\Stage</Filter>
     </ClInclude>
+    <ClInclude Include="Attack.h" />
+    <ClInclude Include="Ui.h" />
+    <ClInclude Include="SceneManager.h" />
   </ItemGroup>
 </Project>

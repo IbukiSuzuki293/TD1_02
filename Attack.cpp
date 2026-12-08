@@ -6,10 +6,33 @@ namespace {
 
 	const WeaponData kWeapons[(int)WeaponType::kCount] = {
 		//  名前       攻撃力 前隙 持続  後隙      幅    高さ
-		{ "Sword",        30,    8,  20,   14,  70.0f,  64.0f },
-		{ "Bow",          10,   20,   4,   30,  24.0f,   8.0f },
-		{ "PileBunker", 1000,  100,  40,  100, 180.0f,  96.0f },
+		{ "Sword",        30,    0,  10,   14,  64.0f,  64.0f },
+		{ "Bow",          10,   10,   4,   10,  48.0f,   16.0f },
+		{ "PileBunker", 1000,   20,  20,   40,  64.0f,  64.0f },
 	};
+
+	const int kSwordSize = 64, kSwordFrame = 3;
+	const int kPileSrcW = 64, kPileSrcH = 64;
+	const int kArrowSrcW = 48, kArrowSrcH = 16;
+
+	void DrawTexture(int tex, int x, int y, int w, int h, bool flip, int srcX, int srcY, int srcW, int srcH)
+	{
+		int x1 = x, x2 = x + w;
+		if (flip) { x1 = x + w; x2 = x; }
+
+		Novice::DrawQuad(x1, y, x2, y, x1, y + h, x2, y + h, srcX, srcY, srcW, srcH, tex, WHITE);
+	}
+}
+
+Attack::Attack()
+{
+	swordTexture_ = Novice::LoadTexture("./Resources/slash.png");
+    arrowTexture_ = Novice::LoadTexture("./Resources/ya.png");
+	pileTexture_ = Novice::LoadTexture("./Resources/effect.png");
+
+	swordSe_ = Novice::LoadAudio("./Resources/Sounds/sword.mp3");
+	bowSe_ = Novice::LoadAudio("./Resources/Sounds/bow.mp3");
+	pileSe_ = Novice::LoadAudio("./Resources/Sounds/pile.mp3");
 }
 
 void Attack::SetWeapon(WeaponType type)
@@ -65,7 +88,7 @@ void Attack::SpawnArrows(const Vector2& playerPos, const Vector2& playerSize, fl
 
 	// 発射位置（プレイヤーの正面・中央の高さ）
 	float x = (facing > 0.0f) ? playerPos.x + playerSize.x : playerPos.x - w.width;
-	float y = playerPos.y - (playerSize.y - w.height) * 0.5f;
+	float y = playerPos.y + (playerSize.y + w.height);
 
 	for (int angleIdx = 0; angleIdx < 3; angleIdx++) {
 		for (int i = 0; i < kMaxArrows; i++) {
@@ -112,9 +135,21 @@ void Attack::Update(const Vector2& playerPos, const Vector2& playerSize, float f
 		if (timer_ >= w.startupFrames) {
 			state_ = State::Active;
 			timer_ = 0;
-			if (weapon_ == WeaponType::Bow) {
+			switch (weapon_) {
+			case WeaponType::Sword:
+				Novice::PlayAudio(swordSe_, false, 0.6f);
+				break;
+			case WeaponType::Bow:
 				SpawnArrows(playerPos, playerSize, facing);
+				Novice::PlayAudio(bowSe_, false, 0.6f);
+				break;
+			case WeaponType::PileBunker:
+				Novice::PlayAudio(pileSe_, false, 0.8f);
+				break;
+			default:
+				break;
 			}
+
 		}
 		break;
 	case State::Active:
@@ -136,6 +171,48 @@ void Attack::Update(const Vector2& playerPos, const Vector2& playerSize, float f
 		break;
 	default:
 		break;
+	}
+}
+
+void Attack::Draw(const Vector2& playerPos, const Vector2& playerSize, float facing) const
+{
+	if (IsHitboxActive())
+	{
+		Vector2 pos, size;
+		GetHitbox(playerPos, playerSize, facing, pos, size);
+		int x = (int)pos.x;
+		int y = (int)pos.y * -1 + 800;
+		bool flip = facing < 0.0f;
+
+		if (weapon_ == WeaponType::Sword)
+		{
+			int idx = comboCount_ - 1;
+			if (idx < 0)
+			{
+				idx = 0;
+			}
+			if (idx >= kMaxCombo)
+			{
+				idx = kMaxCombo - 1;
+			}
+			DrawTexture(swordTexture_, x, y, (int)size.x, (int)size.y, flip,
+				idx * kSwordSize, 0, kSwordSize, kSwordSize);
+		}
+		else if (weapon_ == WeaponType::PileBunker)
+		{
+			DrawTexture(pileTexture_, x, y, (int)size.x, (int)size.y, flip,
+				0, 0, kPileSrcW, kPileSrcH);
+		}
+	}
+
+	for (int i = 0; i < kMaxArrows; i++)
+	{
+		if (!arrows_[i].isActive) continue;
+		DrawTexture(arrowTexture_,
+			(int)arrows_[i].pos.x, (int)arrows_[i].pos.y * -1 + 800,
+			(int)arrows_[i].size.x, (int)arrows_[i].size.y,
+			arrows_[i].vel.x < 0.0f,
+			0, 0, kArrowSrcW, kArrowSrcH);
 	}
 }
 
@@ -165,6 +242,7 @@ void Attack::GetHitbox(const Vector2& playerPos, const Vector2& playerSize, floa
 
 	outSize = { w.width, w.height };
 	float x = (facing > 0.0f) ? playerPos.x + playerSize.x : playerPos.x - w.width;
-	float y = playerPos.y - (playerSize.y - w.height) * 0.5f;
+	float y = playerPos.y + (playerSize.y + w.height * 2.0f) * 0.5f;
 	outPos = { x, y };
 }
+

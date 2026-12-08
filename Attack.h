@@ -1,5 +1,6 @@
 #pragma once
 #include "Vector2.h"
+#include <Novice.h>
 
 enum class WeaponType {
 	Sword,
@@ -29,6 +30,7 @@ struct Arrow {
 class Attack
 {
 public:
+	Attack();
 	static constexpr int kMaxArrows = 10;
 	static constexpr int kMaxCombo = 3;
 
@@ -39,8 +41,10 @@ public:
 	void Start();        // 通常攻撃開始
 	void StartSpecial(); // 必殺技開始(Hキー)
 	void Update(const Vector2& playerPos, const Vector2& playerSize, float facing);
+	void Draw(const Vector2& playerPos, const Vector2& playerSize, float facing) const;
 
 	bool IsAttacking() const;        // 前隙〜後隙のどこか
+	bool IsRecovery() const { return state_ == State::Recovery; }
 	bool IsSpecialAttacking() const; // 必殺技による硬直中かどうか
 	bool IsHitboxActive() const;     // 当たり判定が出ている間だけtrue
 	int GetDamage() const;
@@ -67,6 +71,12 @@ private:
 	State state_ = State::Idle;
 	int timer_ = 0;
 	int comboCount_ = 0;
+	int swordTexture_ = -1;
+	int pileTexture_ = -1;
+	int arrowTexture_ = -1;
+	int swordSe_ = -1;
+	int bowSe_ = -1;
+	int pileSe_ = -1;
 	bool hasHit_ = false;
 
 	Arrow arrows_[kMaxArrows];
