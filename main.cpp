@@ -1,24 +1,118 @@
 #include <Novice.h>
 #include "Player.h"
-
+#include "Boss.h"
+#include "Stage.h"
+#include "Attack.h"
+#include "Ui.h"
+#include "SceneManager.h"
+#include "dummy.h"
 const char kWindowTitle[] = "LC1B_12_スズキ_イブキ_タイトル";
+
+const float kAttackScreenBase = 800.0f;
+
+void UpdatePlayerAndAttack(Player& player, Attack& attack, Stage& stage, WeaponUI& weaponUI,
+	float& facing, const char* keys, const char* preKeys)
+{
+	bool isSpecialStunned = attack.IsSpecialAttacking();
+	bool isAttacking = attack.IsAttacking();
+
+	if (!player.IsDodging() && !isSpecialStunned)
+	{
+		if (keys[DIK_A] && keys[DIK_D]) {}
+		else if (keys[DIK_A]) { player.Move(Vector2{ -5.0f, 0.0f }); facing = -1.0f; }
+		else if (keys[DIK_D]) { player.Move(Vector2{ 5.0f, 0.0f }); facing = 1.0f; }
+	}
+
+	if (!preKeys[DIK_K] && keys[DIK_K] && !isSpecialStunned && !isAttacking) {
+		player.Dodge(facing);
+	}
+	if (!player.IsDodging() && !isSpecialStunned && !isAttacking && !preKeys[DIK_W] && keys[DIK_W]) {
+		player.Jump();
+	}
+	player.SetAttackingMotion(attack.IsAttacking(), attack.GetWeapon(), attack.IsRecovery());
+	stage.Update(player);
+	player.AnimUpdate();
+
+	if (!preKeys[DIK_J] && keys[DIK_J]) attack.NextWeapon();
+	weaponUI.Update(attack.GetWeapon());
+
+	if (!player.IsDodging() && !preKeys[DIK_SPACE] && keys[DIK_SPACE]) attack.Start();
+	if (!player.IsDodging() && !preKeys[DIK_L] && keys[DIK_L]) attack.StartSpecial();
+
+	attack.Update(player.GetPos(), player.GetSize(), facing);
+}
+
+void CheckAttackHitDummy(Attack& attack, const Player& player, Dummy& dummy, float facing)
+{
+	if (attack.IsHitboxActive() && !attack.HasHit())
+	{
+		Vector2 hbPos, hbSize;
+		attack.GetHitbox(player.GetPos(), player.GetSize(), facing, hbPos, hbSize);
+		if (dummy.IsHit(hbPos.x, kAttackScreenBase - hbPos.y, hbSize.x, hbSize.y))
+		{
+			dummy.TakeHit(attack.GetDamage());
+			attack.MarkHit();
+		}
+	}
+
+	Arrow* arrows = attack.GetArrows();
+	for (int i = 0; i < Attack::kMaxArrows; i++)
+	{
+		if (!arrows[i].isActive) continue;
+		if (dummy.IsHit(arrows[i].pos.x, kAttackScreenBase - arrows[i].pos.y,
+			arrows[i].size.x, arrows[i].size.y))
+		{
+			dummy.TakeHit(arrows[i].damage);
+			arrows[i].isActive = false;
+		}
+	}
+
+}
 
 // Windowsアプリでのエントリーポイント(main関数)
 int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 	// ライブラリの初期化
-	Novice::Initialize(kWindowTitle, 1280, 720);
-
+	Novice::Initialize(kWindowTitle, 1280, 704);
+	//シーン切り替えで使用する
+	//ライブラリのサイズを変えたらここも変えてね☆
+	const int kWindowWidth = 1280;
+	const int kWindowHeight = 704;
 	// キー入力結果を受け取る箱
-	char keys[256] = {0};
-	char preKeys[256] = {0};
+	char keys[256] = { 0 };
+	char preKeys[256] = { 0 };
 
 	Player player;
+	//ステージ生成
+	Stage stage;
 
+	//ステージ初期化
+	stage.Initialize();
+
+	Attack attack;
+	float facing = 1.0f;
+
+	Boss boss;
+
+	WeaponUI weaponUI;
+
+	Hp hpUi;
+	Dummy dummy;
+
+	SceneManager sceneManager;
+
+	Scene previousScene = sceneManager.GetCurrentScene();
+	int titleBgmHandle = Novice::LoadAudio("./Resources/Sounds/title.mp3");
+	int tutorialBgmHandle = Novice::LoadAudio("./Resources/Sounds/tutorial.mp3");
+	int bossBgmHandle = Novice::LoadAudio("./Resources/Sounds/boss.mp3");
+
+	int bgmVoiceHandle = Novice::PlayAudio(titleBgmHandle, true, 0.5f);
+	Scene prevScene = sceneManager.GetCurrentScene();
 	// ウィンドウの×ボタンが押されるまでループ
 	while (Novice::ProcessMessage() == 0) {
 		// フレームの開始
 		Novice::BeginFrame();
+
 
 		// キー入力を受け取る
 		memcpy(preKeys, keys, 256);
@@ -26,23 +120,103 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 		///
 		/// ↓更新処理ここから
-		///
+		///	
+		//ステージの描画
 
-		if (keys[DIK_A]) 
-		{
-			player.Move(Vector2{-5.0f, 0.0f});
+		if (!sceneManager.IsFading()) {
+			switch (sceneManager.GetCurrentScene()) {
+				//タイトルシーン
+			case Scene::Title:
+				if (Novice::CheckHitKey(DIK_SPACE)) {
+					sceneManager.RequestChange(Scene::Tutorial);
+				}
+				break;
+				//チュートリアル
+			case Scene::Tutorial:
+				if (!preKeys[DIK_RETURN] && keys[DIK_RETURN]) {
+					sceneManager.RequestChange(Scene::Boss);
+				}
+				UpdatePlayerAndAttack(player, attack, stage, weaponUI, facing, keys, preKeys);
+				CheckAttackHitDummy(attack, player, dummy, facing);
+				dummy.Update();
+				break;
+				//ボス戦
+			case Scene::Boss: {
+				if (Novice::CheckHitKey(DIK_Q)) {
+					sceneManager.RequestChange(Scene::GameOver);
+				}
+				if (Novice::CheckHitKey(DIK_R)) {
+					sceneManager.RequestChange(Scene::GameClear);
+				}
+
+				boss.Update(0.02f);
+
+				UpdatePlayerAndAttack(player, attack, stage, weaponUI, facing, keys, preKeys);
+
+				break;
+			}
+							//ゲームオーバー
+			case Scene::GameOver:
+				if (Novice::CheckHitKey(DIK_SPACE)) {
+					sceneManager.RequestChange(Scene::Title);
+				}
+				break;
+				//ゲームクリア
+			case Scene::GameClear:
+				if (Novice::CheckHitKey(DIK_SPACE)) {
+					sceneManager.RequestChange(Scene::Title);
+				}
+				break;
+			}
 		}
-		if (keys[DIK_D])
-		{
-			player.Move(Vector2{5.0f, 0.0f});
+		sceneManager.Update();
+		if (previousScene != sceneManager.GetCurrentScene()) {
+			previousScene = sceneManager.GetCurrentScene();
+			switch (previousScene) {
+			case Scene::Title:
+				stage.ChangeStage(StageType::Titole);
+				break;
+			case Scene::Tutorial:
+				stage.ChangeStage(StageType::Tutorial);
+				break;
+			case Scene::Boss:
+				stage.ChangeStage(StageType::Boss);
+				break;
+			case Scene::GameClear:
+				stage.ChangeStage(StageType::Clear);
+				break;
+			case Scene::GameOver:
+				stage.ChangeStage(StageType::Over);
+			default:
+				break;
+			}
 		}
-		if (keys[DIK_W])
-		{
-			player.Move(Vector2{0.0f, 5.0f});
-		}
-		if (keys[DIK_S])
-		{
-			player.Move(Vector2{0.0f, -5.0f});
+
+		//bgm
+		Scene nowScene = sceneManager.GetCurrentScene();
+		if (nowScene != prevScene) {
+			if (bgmVoiceHandle != -1) {
+				Novice::StopAudio(bgmVoiceHandle);
+				bgmVoiceHandle = -1;
+			}
+			switch (nowScene) {
+				//タイトルbgm
+			case Scene::Title:
+				bgmVoiceHandle = Novice::PlayAudio(titleBgmHandle, true, 0.5f);
+				break;
+				//チュートリアルbgm
+			case Scene::Tutorial:
+				bgmVoiceHandle = Novice::PlayAudio(tutorialBgmHandle, true, 0.5f);
+				break;
+				//ボスbgm
+			case Scene::Boss:
+				bgmVoiceHandle = Novice::PlayAudio(bossBgmHandle, true, 0.5f);
+				break;
+			default:
+				break;
+			}
+			prevScene = nowScene;
+
 		}
 
 		///
@@ -52,7 +226,44 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		///
 		/// ↓描画処理ここから
 		///
-		player.Draw();
+		switch (sceneManager.GetCurrentScene()) {
+		case Scene::Title:
+			//タイトルの描画
+			stage.Draw();
+			break;
+		case Scene::Tutorial:
+			//タイトルの描画
+			stage.Draw();
+			dummy.Draw();
+			player.Draw(facing, attack.GetComboCount());
+			attack.Draw(player.GetPos(), player.GetSize(), facing);
+			weaponUI.Draw();
+			hpUi.Draw(player.GetHp(), player.GetMaxHp());
+			break;
+		case Scene::Boss:
+			stage.Draw();
+			boss.Draw();
+
+			//ステージの描画
+			player.Draw(facing, attack.GetComboCount());
+			attack.Draw(player.GetPos(), player.GetSize(), facing);
+
+
+			weaponUI.Draw();
+			hpUi.Draw(player.GetHp(), player.GetMaxHp());
+			break;
+		case Scene::GameOver:
+			//ゲームオーバーの描画
+			stage.Draw();
+			break;
+		case Scene::GameClear:
+			//ゲームクリアの描画
+			stage.Draw();
+			break;
+		}
+
+		sceneManager.DrawFade(kWindowWidth, kWindowHeight);
+
 		///
 		/// ↑描画処理ここまで
 		///
