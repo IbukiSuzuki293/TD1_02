@@ -102,6 +102,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	SceneManager sceneManager;
 
 	Scene previousScene = sceneManager.GetCurrentScene();
+	int titleBgmHandle = Novice::LoadAudio("./Resources/Sounds/title.mp3");
+	int tutorialBgmHandle = Novice::LoadAudio("./Resources/Sounds/tutorial.mp3");
+	int bossBgmHandle = Novice::LoadAudio("./Resources/Sounds/boss.mp3");
+	
+	int bgmVoiceHandle = Novice::PlayAudio(titleBgmHandle, true, 0.5f);
+	Scene prevScene = sceneManager.GetCurrentScene();
 	// ウィンドウの×ボタンが押されるまでループ
 	while (Novice::ProcessMessage() == 0) {
 		// フレームの開始
@@ -181,10 +187,32 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					break;
 				case Scene::GameOver:
 					stage.ChangeStage(StageType::Over);
+
+			//bgm
+			Scene nowScene = sceneManager.GetCurrentScene();
+			if (nowScene != prevScene) {
+				if (bgmVoiceHandle != -1) {
+					Novice::StopAudio(bgmVoiceHandle);
+					bgmVoiceHandle = -1;
+				}
+				switch (nowScene) {
+				//タイトルbgm
+				case Scene::Title:
+					bgmVoiceHandle = Novice::PlayAudio(titleBgmHandle, true, 0.5f);
+					break;
+				//チュートリアルbgm
+				case Scene::Tutorial:
+					bgmVoiceHandle = Novice::PlayAudio(tutorialBgmHandle, true, 0.5f);
+					break;
+				//ボスbgm
+				case Scene::Boss:
+					bgmVoiceHandle = Novice::PlayAudio(bossBgmHandle, true, 0.5f);
 					break;
 				default:
 					break;
 				}
+				prevScene = nowScene;
+
 			}
 			///
 			/// ↑更新処理ここまで

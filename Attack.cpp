@@ -29,6 +29,10 @@ Attack::Attack()
 	swordTexture_ = Novice::LoadTexture("./Resources/slash.png");
     arrowTexture_ = Novice::LoadTexture("./Resources/ya.png");
 	pileTexture_ = Novice::LoadTexture("./Resources/effect.png");
+
+	swordSe_ = Novice::LoadAudio("./Resources/Sounds/sword.mp3");
+	bowSe_ = Novice::LoadAudio("./Resources/Sounds/bow.mp3");
+	/*pileSe_ = Novice::LoadAudio("./Resources/Sounds/pile.wav");*/
 }
 
 void Attack::SetWeapon(WeaponType type)
@@ -131,9 +135,21 @@ void Attack::Update(const Vector2& playerPos, const Vector2& playerSize, float f
 		if (timer_ >= w.startupFrames) {
 			state_ = State::Active;
 			timer_ = 0;
-			if (weapon_ == WeaponType::Bow) {
+			switch (weapon_) {
+			case WeaponType::Sword:
+				Novice::PlayAudio(swordSe_, false, 0.6f);
+				break;
+			case WeaponType::Bow:
 				SpawnArrows(playerPos, playerSize, facing);
+				Novice::PlayAudio(bowSe_, false, 0.6f);
+				break;
+			case WeaponType::PileBunker:
+				/*Novice::PlayAudio(pileSe_, false, 0.8f);*/
+				break;
+			default:
+				break;
 			}
+
 		}
 		break;
 	case State::Active:
