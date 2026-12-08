@@ -167,10 +167,10 @@ void Boss::OnEnterAttack(Vector2 playerPos) {
     float groundY = 64.0f;
     switch (currentAttack) {
     case AttackMODE::RightArmDrop: //右腕
-        rightArm.StartMove(rightArm.local.x, 400.0f, 60.0f, Easing::InBack);
+        rightArm.StartMove(rightArm.local.x, 160.0f, 60.0f, Easing::InBack);
         break;
     case AttackMODE::LeftArmDrop:  //左腕
-        leftArm.StartMove(leftArm.local.x, 400.0f, 60.0f, Easing::InBack);
+        leftArm.StartMove(leftArm.local.x, 160.0f, 60.0f, Easing::InBack);
         break;
     case AttackMODE::RightLegDrop: //右足
         rightLeg.StartMove(rightLeg.local.x, groundY, 60.0f, Easing::InBack);
