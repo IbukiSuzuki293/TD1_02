@@ -131,6 +131,12 @@ public:
 
     bool TakeHit(const Rect& attackRect, int damage, bool* outHitHead = nullptr);
     
+
+    const BodyPart* GetCurrentDropPart() const;
+    int dropSe_ = -1;
+    int shootSe_ = -1;
+    bool dropLanded_ = false;
+
     //ボス遠距離発射
     //void shootAtBoss(Vector2 playerPos, Vector2 headPos);
 
