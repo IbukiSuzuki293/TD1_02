@@ -13,6 +13,12 @@ namespace {
     constexpr int kBulletDamage = 1;
     constexpr int kDropDamage = 2;
 
+    constexpr int kHeadDamageMultiplier = 2;
+
+    Rect PartRect(const BodyPart& p) {
+        return { p.world.x, p.world.y, p.world.x + p.width, p.world.y + p.height };
+    }
+
 }
 
 //当たり判定用
@@ -59,7 +65,7 @@ void Boss::ChangeState(MODE nextMode) {
 }
 
 void Boss::SelectNextAttack(Vector2 playerPos) {
-    float bossCenterX = body.local.x + (body.width * 0.5f);
+    float bossCenterX = body.world.x + (body.width * 0.5f);
     float playerCenterX = playerPos.x + kPlayerW * 0.5f;
     float distance = std::abs(playerCenterX - bossCenterX);
 
@@ -375,6 +381,26 @@ int Boss::GetPlatforms(Rect* out, int maxCount) const {
                      p->world.x + p->width, p->world.y + p->height };
     }
     return n;
+}
+
+bool Boss::TakeHit(const Rect& attackRect, int damage) {
+    if (hp_ <= 0) return false;
+
+    if (CheckRectCollision(attackRect, PartRect(head))) {
+        hp_ -= damage * kHeadDamageMultiplier;
+        if (hp_ < 0) hp_ = 0;
+        return true;
+    }
+
+    const BodyPart* parts[] = { &body, &rightArm, &leftArm, &rightLeg, &leftLeg };
+    for (const BodyPart* p : parts) {
+        if (CheckRectCollision(attackRect, PartRect(*p))) {
+            hp_ -= damage;
+            if (hp_ < 0) hp_ = 0;
+            return true;
+        }
+    }
+    return false;
 }
 
 void Boss::DrawBullet() {

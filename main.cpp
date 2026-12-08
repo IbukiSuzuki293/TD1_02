@@ -69,6 +69,35 @@ void CheckAttackHitDummy(Attack& attack, const Player& player, Dummy& dummy, flo
 
 }
 
+Rect MakeAttackRect(const Vector2& pos, const Vector2& size)
+{
+	float top = kAttackScreenBase - pos.y;
+	return { pos.x, top, pos.x + size.x, top + size.y };
+}
+
+void CheckAttackHitBoss(Attack& attack, const Player& player, Boss& boss, float facing)
+{
+	if (attack.IsHitboxActive() && !attack.HasHit())
+	{
+		Vector2 hbPos, hbSize;
+		attack.GetHitbox(player.GetPos(), player.GetSize(), facing, hbPos, hbSize);
+		if (boss.TakeHit(MakeAttackRect(hbPos, hbSize), attack.GetDamage()))
+		{
+			attack.MarkHit();
+		}
+	}
+
+	Arrow* arrows = attack.GetArrows();
+	for (int i = 0; i < Attack::kMaxArrows; i++)
+	{
+		if (!arrows[i].isActive) continue;
+		if (boss.TakeHit(MakeAttackRect(arrows[i].pos, arrows[i].size), arrows[i].damage))
+		{
+			arrows[i].isActive = false;
+		}
+	}
+}
+
 // Windowsアプリでのエントリーポイント(main関数)
 int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
@@ -169,6 +198,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				Rect platforms[3];
 				int platformCount = boss.GetPlatforms(platforms, 3);
 				player.LandOnPlatforms(platforms, platformCount);
+
+				CheckAttackHitBoss(attack, player, boss, facing);
+
+				if (boss.IsDead()) {
+					sceneManager.RequestChange(Scene::GameClear);
+				}
 
 				break;
 			}
