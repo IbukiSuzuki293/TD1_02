@@ -16,6 +16,10 @@ namespace
 	const int kHeartGap = 4;    
 	const int kHeartSize = 32;
 	const unsigned int kHeartLostColor = 0xFFFFFF40;
+
+	const int kPileLeft = kDrawSize + kDrawSize + 8;
+	const int kPileTop = kMargin;
+	const unsigned int kPileDimColor = 0xFFFFFF60;
 }
 
 
@@ -86,3 +90,44 @@ void Hp::Draw(int currentHp, int maxHp) const
 		Novice::DrawSprite(x, kHeartTop, texture_, 1.0f, 1.0f, 0.0f, color);
 	}
 }
+
+PileUI::PileUI()
+{
+	texture_ = Novice::LoadTexture("./Resources/special.png");
+}
+
+void PileUI::Draw(int gauge, int maxGauge) const
+{
+	if (gauge >= maxGauge) {
+		Novice::DrawQuad(
+			kPileLeft, kPileTop,
+			kPileLeft + kDrawSize, kPileTop,
+			kPileLeft, kPileTop + kDrawSize,
+			kPileLeft + kDrawSize, kPileTop + kDrawSize,
+			0, 0, kSrcSize, kSrcSize,
+			texture_, WHITE);
+		return;
+	}
+
+	Novice::DrawQuad(
+		kPileLeft, kPileTop,
+		kPileLeft + kDrawSize, kPileTop,
+		kPileLeft, kPileTop + kDrawSize,
+		kPileLeft + kDrawSize, kPileTop + kDrawSize,
+		kSrcSize, 0, kSrcSize, kSrcSize,
+		texture_, kPileDimColor);
+
+	int h = kDrawSize * gauge / maxGauge;
+	if (h <= 0) return;
+
+	int destTop = kPileTop + kDrawSize - h;
+	int srcY = kSrcSize - h;
+	Novice::DrawQuad(
+		kPileLeft, destTop,
+		kPileLeft + kDrawSize, destTop,
+		kPileLeft, destTop + h,
+		kPileLeft + kDrawSize, destTop + h,
+		kSrcSize, srcY, kSrcSize, h,
+		texture_, WHITE);
+}
+

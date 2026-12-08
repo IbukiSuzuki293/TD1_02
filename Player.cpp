@@ -44,6 +44,8 @@ Player::Player() : pos_{ 640.0f, kGroundY_ }
 	textureHandleSword_ = Novice::LoadTexture("./Resources/attack.png");
 	textureHandleBow_ = Novice::LoadTexture("./Resources/arrow.png");
 	textureHandlePile_ = Novice::LoadTexture("./Resources/urth.png");
+
+	dodgeSe_ = Novice::LoadAudio("./Resources/Sounds/dodge.mp3");
 }
 
 void Player::Move(const Vector2& delta)
@@ -75,6 +77,7 @@ void Player::Dodge(float facing)
 	isDodging_ = true;
 	dodgeTimer_ = 0;
 	dodgeDir_ = (facing >= 0.0f) ? 1.0f : -1.0f;
+	Novice::PlayAudio(dodgeSe_, false, 0.6f);
 
 	if (velocityY_ > 0.0f) {
 		velocityY_ = 0.0f;
@@ -290,7 +293,7 @@ void Player::LandOnPlatforms(const Rect* platforms, int count)
 
 void Player::Draw(float facing, int combo) const
 {
-	if (invincibleTimer_ > 0 && (invincibleTimer_ / 4) % 2 == 0) {
+	if (IsBlinkHidden()) {
 		return;
 	}
 

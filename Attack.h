@@ -41,7 +41,7 @@ public:
 	void Start();        // 通常攻撃開始
 	void StartSpecial(); // 必殺技開始(Hキー)
 	void Update(const Vector2& playerPos, const Vector2& playerSize, float facing);
-	void Draw(const Vector2& playerPos, const Vector2& playerSize, float facing) const;
+	void Draw(const Vector2& playerPos, const Vector2& playerSize, float facing, bool hideMelee = false) const;
 
 	bool IsAttacking() const;        // 前隙〜後隙のどこか
 	bool IsRecovery() const { return state_ == State::Recovery; }
@@ -61,6 +61,14 @@ public:
 	bool HasHit() const { return hasHit_; }
 	void MarkHit() { hasHit_ = true; }
 
+	static constexpr int kArrowHitCount = 3;
+	static void GetArrowHitboxes(const Arrow& arrow, Vector2 outPos[kArrowHitCount], Vector2& outSize);
+
+	static constexpr int kPileGaugeMax = 30; // 頭に何回当てれば溜まるか
+	void AddPileGauge(int amount);
+	void ResetPileGauge() { pileGauge_ = 0; }
+	bool CanUseSpecial() const { return pileGauge_ >= kPileGaugeMax; }
+	int GetPileGauge() const { return pileGauge_; }
 private:
 	void SpawnArrows(const Vector2& playerPos, const Vector2& playerSize, float facing);
 
@@ -77,6 +85,7 @@ private:
 	int swordSe_ = -1;
 	int bowSe_ = -1;
 	int pileSe_ = -1;
+	int pileGauge_ = 0;
 	bool hasHit_ = false;
 
 	Arrow arrows_[kMaxArrows];

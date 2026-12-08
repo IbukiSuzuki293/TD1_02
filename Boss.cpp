@@ -383,10 +383,12 @@ int Boss::GetPlatforms(Rect* out, int maxCount) const {
     return n;
 }
 
-bool Boss::TakeHit(const Rect& attackRect, int damage) {
+bool Boss::TakeHit(const Rect& attackRect, int damage, bool* outHitHead) {
+    if (outHitHead) *outHitHead = false;
     if (hp_ <= 0) return false;
 
     if (CheckRectCollision(attackRect, PartRect(head))) {
+        if (outHitHead) *outHitHead = true;
         hp_ -= damage * kHeadDamageMultiplier;
         if (hp_ < 0) hp_ = 0;
         return true;
