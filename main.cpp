@@ -101,6 +101,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 	SceneManager sceneManager;
 
+	Scene previousScene = sceneManager.GetCurrentScene();
 	int titleBgmHandle = Novice::LoadAudio("./Resources/Sounds/title.mp3");
 	int tutorialBgmHandle = Novice::LoadAudio("./Resources/Sounds/tutorial.mp3");
 	int bossBgmHandle = Novice::LoadAudio("./Resources/Sounds/boss.mp3");
@@ -147,6 +148,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				if (Novice::CheckHitKey(DIK_R)) {
 					sceneManager.RequestChange(Scene::GameClear);
 				}
+				
 				boss.Update(0.02f);
 
 				UpdatePlayerAndAttack(player, attack, stage, weaponUI, facing, keys, preKeys);
@@ -168,6 +170,23 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			}
 		}
 			sceneManager.Update();
+			if (previousScene != sceneManager.GetCurrentScene()) {
+				previousScene = sceneManager.GetCurrentScene();
+				switch (previousScene) {
+				case Scene::Title:
+					stage.ChangeStage(StageType::Titole);
+					break;
+				case Scene::Tutorial:
+					stage.ChangeStage(StageType::Tutorial);
+					break;
+				case Scene::Boss:
+					stage.ChangeStage(StageType::Boss);
+					break;
+				case Scene::GameClear:
+					stage.ChangeStage(StageType::Clear);
+					break;
+				case Scene::GameOver:
+					stage.ChangeStage(StageType::Over);
 
 			//bgm
 			Scene nowScene = sceneManager.GetCurrentScene();
@@ -193,6 +212,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 					break;
 				}
 				prevScene = nowScene;
+
 			}
 			///
 			/// ↑更新処理ここまで
@@ -204,6 +224,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			switch (sceneManager.GetCurrentScene()) {
 			case Scene::Title:
 				//タイトルの描画
+				stage.Draw();
 				break;
 			case Scene::Tutorial:
 				//タイトルの描画
@@ -228,11 +249,11 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				break;
 			case Scene::GameOver:
 				//ゲームオーバーの描画
-				Novice::DrawBox(0, 0, 1280, 704, 0.0f, BLACK, kFillModeSolid);
+				stage.Draw();
 				break;
 			case Scene::GameClear:
 				//ゲームクリアの描画
-				Novice::DrawBox(0, 0, 1280, 704, 0.0f, RED, kFillModeSolid);
+				stage.Draw();
 				break;
 			}
 

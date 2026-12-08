@@ -1,4 +1,5 @@
 #include "MapChip.h"
+#include "SceneManager.h"
 #include <Novice.h>
 #include<fstream>
 #include<sstream>
@@ -9,9 +10,19 @@ void MapChip::Initialize() {
 	textureHandle =
 		Novice::LoadTexture(
 			"./Resources/Images/TileSet1.png");
-	mapTextureHandle =
+	bossBackgroundHandle =
 		Novice::LoadTexture(
 			"./Resources/Images/backGround.png");
+	tutorialBackgroundHandle =
+		Novice::LoadTexture(
+			"./Resources/Images/TutorilBackGround.png");
+	titoleBackgroundHandle = 
+		Novice::LoadTexture("./Resources/Images/Title.png");
+	overBackgroundHandle =
+		Novice::LoadTexture("./Resources/Images/GameOver.png");
+	clearBackgroundHandle =
+		Novice::LoadTexture("./Resources/Images/Clear.png");
+	mapTextureHandle = tutorialBackgroundHandle;
 }
 
 void MapChip::LoadMap(const char* fileName) {
@@ -55,12 +66,34 @@ void MapChip::LoadMap(const char* fileName) {
 		mapWidth = static_cast<int>(mapData[0].size());
 	}
 }
+void MapChip::SetBackground(BackgroundType type) {
+	switch (type) {
+	case BackgroundType::Titole:
+		mapTextureHandle = titoleBackgroundHandle;
+		break;
+	case BackgroundType::Tutorial:
+		mapTextureHandle = tutorialBackgroundHandle;
+		break;
+	case BackgroundType::Boss:
+		mapTextureHandle = bossBackgroundHandle;
+		break;
+	case BackgroundType::Clear:
+		mapTextureHandle = clearBackgroundHandle;
+		break;
+	case BackgroundType::Over:
+		mapTextureHandle = overBackgroundHandle;
+		break;
 
-void MapChip::Draw() {
-	Novice::DrawSprite(
-		0, 0, mapTextureHandle,
-		1.0f, 1.0f, 0.0f, WHITE
-	);
+	}
+}
+void MapChip::Draw(bool drawMap) {
+
+		Novice::DrawSprite(
+			0, 0, mapTextureHandle,
+			1.0f, 1.0f, 0.0f, WHITE);
+		if (!drawMap) {
+			return;
+	}
 	for (int y = 0;y < mapHeight;y++) {
 		for (int x = 0; x < mapWidth;x++) {
 			//タイルの番号から空白かの判断

@@ -4,8 +4,11 @@
 
 //ステージの種類の管理
 enum class StageType {
+	Titole,//タイトル
 	Tutorial,//チュートリアル
-	Boss//ボス
+	Boss,//ボス
+	Clear,
+	Over
 };
 class Stage{
 
@@ -27,7 +30,8 @@ private:
 
 	//現在のステージ
 	//注意書きがあったので初期値を宣言しています↓
-	StageType currentStage = StageType::Tutorial;
-
+	StageType currentStage = StageType::Titole;
+	//新規追加
+	int backGround = -1;
 };
 
