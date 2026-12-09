@@ -133,6 +133,11 @@ void BodyPart::UpdateShake(float timer, float amplitude, float frequency) {
 void BodyPart::ResetPosition() {
     local.x = base.x;
     local.y = base.y;
+
+    isMoving_ = false;
+    t_ = 0.0f;
+    startPos_ = base;
+    endPos_ = base;
 }
 
 

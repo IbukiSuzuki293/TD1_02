@@ -9,6 +9,7 @@ class Player
 {
 public:
 	Player();
+	void Initialize();
 	void Move(const Vector2& delta);
 	void Jump();
 	void Dodge(float facing);
@@ -37,6 +38,11 @@ public:
 	}
 	void LandOnPlatforms(const Rect* platforms, int count);
 	void ReleasePlatform() { if (ridingId_ >= 0) { ridingId_ = -1; isGrounded_ = false; } }
+	bool IsBlinkHidden() const
+	{
+		return invincibleTimer_ > 0 && (invincibleTimer_ / 4) % 2 == 0;
+	}
+	bool IsDead() const { return hp_ <= 0; }
 private:
 	enum class AnimaState
 	{
@@ -56,7 +62,7 @@ private:
 	Vector2 pos_{ 640.0f, kGroundY_ };
 	float velocityY_ = 0.0f;
 	bool isGrounded_ = true;
-	static constexpr int kMaxHp = 8;
+	static constexpr int kMaxHp = 10;
 	int hp_ = kMaxHp;
 	bool isDodging_ = false;
 	bool isAttacking_ = false;
@@ -80,6 +86,7 @@ private:
 	int animFrame_ = 0;
 	int comboCount_ = 0;
 	int ridingId_ = -1;
+	int dodgeSe_ = -1;
 	float ridingPrevLeft_ = 0.0f;
 	const int kMaxCombo = 3;
 	static constexpr int kInvincibleFrames = 90;

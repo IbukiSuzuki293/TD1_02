@@ -56,6 +56,7 @@ struct Bullet {
 class Boss
 {
 private:
+   
     float CalcDistance(const Vector2& a, const Vector2& b) const;
     Vector2 GetPosition() const;
     
@@ -68,14 +69,14 @@ private:
     MODE currentMode = MODE::Idle;
 
     std::map<AttackMODE, AttackData> attackTable = {
-        { AttackMODE::SHORT,        { 0.5f, 0.3f, 0.8f } },
-        { AttackMODE::MEGASHORT,    { 1.2f, 0.5f, 1.5f } },
-        { AttackMODE::RightArmDrop, { 0.5f, 2.3f, 1.0f } },
-        { AttackMODE::LeftArmDrop,  { 0.5f, 2.3f, 1.0f } },
-        { AttackMODE::RightLegDrop, { 0.5f, 2.3f, 1.0f } },
-        { AttackMODE::LeftLegDrop,  { 0.5f, 2.3f, 1.0f } },
-        { AttackMODE::LONG,         { 1.0f, 1.5f, 1.0f } },
-        { AttackMODE::APPROACH,     { 0.0f, 1.0f, 0.2f } },
+        { AttackMODE::SHORT,        { 0.5f, 0.3f, 0.0f } },
+        { AttackMODE::MEGASHORT,    { 1.2f, 0.5f, 0.0f } },
+        { AttackMODE::RightArmDrop, { 0.5f, 3.0f, 0.0f } },
+        { AttackMODE::LeftArmDrop,  { 0.5f, 3.0f, 0.0f } },
+        { AttackMODE::RightLegDrop, { 0.5f, 1.5f, 0.0f } },
+        { AttackMODE::LeftLegDrop,  { 0.5f, 1.5f, 0.0f } },
+        { AttackMODE::LONG,         { 1.0f, 1.5f, 0.0f } },
+        { AttackMODE::APPROACH,     { 0.0f, 1.0f, 0.0f } },
     };
 
     void ChangeState(MODE nextMode);
@@ -90,7 +91,7 @@ private:
     bool UpdateBullet(float deltaTime, Vector2 playerPos, float playerWidth, float playerHeight);
     bool CheckPartHit(const Rect& playerRect) const;
     int hitDamage_ = 0;
-    static constexpr int kMaxHp = 1500;
+    static constexpr int kMaxHp = 5000;//Hp管理用
     int hp_ = kMaxHp;
     void DrawBullet();
 
@@ -112,7 +113,7 @@ public:
     Boss();
     //予備動作用関数
     void UpdateTegraph();
-
+    void Initialize();
     void OnEnterAttack(Vector2 playerPos);
     void OnExitAttack();
     void Update(const Vector2& player, float deltaTime);
@@ -131,14 +132,21 @@ public:
     //ボスに攻撃が当たったら
     
 
-    bool TakeHit(const Rect& attackRect, int damage);
     int GetHp() const { return hp_; }
     int GetMaxHp() const { return kMaxHp; }
     bool IsDead() const { return hp_ <= 0; }
 
     //イージング変数リセット用
     void startMove();
+
+    bool TakeHit(const Rect& attackRect, int damage, bool* outHitHead = nullptr);
     
+
+    const BodyPart* GetCurrentDropPart() const;
+    int dropSe_ = -1;
+    int shootSe_ = -1;
+    bool dropLanded_ = false;
+
     //ボス遠距離発射
     //void shootAtBoss(Vector2 playerPos, Vector2 headPos);
 
