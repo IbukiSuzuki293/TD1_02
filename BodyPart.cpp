@@ -55,15 +55,16 @@ void BodyPart::SetTexture(const char* path, float imgW, float imgH) {
 	texH = imgH;
 }
 
-void BodyPart::Draw() {
+void BodyPart::Draw(unsigned int color) {
 	if (textureHandle >= 0) {
+        
 		// 表示サイズ(width/height)に合わせて拡縮
 		Novice::DrawSprite(
 			static_cast<int>(world.x),
 			static_cast<int>(world.y),
 			textureHandle,
 			width / texW, height / texH,
-			world.angle, WHITE
+			world.angle, color
 		);
 	}
 	else {
@@ -75,7 +76,7 @@ void BodyPart::Draw() {
 		);
 	}
 	for (BodyPart* child : minipart) {
-		child->Draw();
+		child->Draw(color);
 	}
 }
 

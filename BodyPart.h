@@ -53,7 +53,7 @@ public:
 	void SetTexture(const char* path, float imgW, float imgH);
 	void AddChild(BodyPart* mini);
 	void Update(float deltaTime);
-	void Draw();
+	void Draw(unsigned int color = 0xFFFFFFFF);
 
 	void StartMove(float targetX, float targetY, float durationFrame = 120.0f, EaseFunc easeFunc = Easing::OutQuad);
 	// 元の初期位置(base)に戻る用
@@ -69,6 +69,16 @@ public:
 	//予備動作用
 	void UpdateShake(float timer, float amplitude = 6.0f, float frequency = 50.0f);
 	void ResetPosition();
+
+	//ボスとプレイヤーの接触判定用
+	Rect GetRect()const {
+		return {
+			world.x,
+			world.y,
+			world.x + width,
+			world.y + height
+		};
+	}
 
 private:
 	float t_ = 0.0f;
