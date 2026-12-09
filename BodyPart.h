@@ -80,6 +80,8 @@ public:
 		};
 	}
 
+	//顔の反転用
+	bool flipx = false;
 private:
 	float t_ = 0.0f;
 	float speed_ = 1.0f / 120.0f;
