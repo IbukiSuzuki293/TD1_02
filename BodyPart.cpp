@@ -80,7 +80,7 @@ void BodyPart::Draw() {
 		);
 	}
 	for (BodyPart* child : minipart) {
-		child->Draw();
+		child->Draw(color);
 	}
 }
 

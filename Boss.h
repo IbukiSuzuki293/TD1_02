@@ -69,19 +69,19 @@ private:
     MODE currentMode = MODE::Idle;
 
     std::map<AttackMODE, AttackData> attackTable = {
-        { AttackMODE::SHORT,        { 0.5f, 0.3f, 0.8f } },
-        { AttackMODE::MEGASHORT,    { 1.2f, 0.5f, 1.5f } },
-        { AttackMODE::RightArmDrop, { 0.5f, 5.0f, 1.0f } },
-        { AttackMODE::LeftArmDrop,  { 0.5f, 5.0f, 1.0f } },
-        { AttackMODE::RightLegDrop, { 0.5f, 5.0f, 1.0f } },
-        { AttackMODE::LeftLegDrop,  { 0.5f, 5.0f, 1.0f } },
-        { AttackMODE::LONG,         { 1.0f, 1.5f, 1.0f } },
-        { AttackMODE::APPROACH,     { 0.0f, 1.0f, 0.2f } },
+        { AttackMODE::SHORT,        { 0.5f, 0.3f, 0.0f } },
+        { AttackMODE::MEGASHORT,    { 1.2f, 0.5f, 0.0f } },
+        { AttackMODE::RightArmDrop, { 0.5f, 3.0f, 0.0f } },
+        { AttackMODE::LeftArmDrop,  { 0.5f, 3.0f, 0.0f } },
+        { AttackMODE::RightLegDrop, { 0.5f, 1.5f, 0.0f } },
+        { AttackMODE::LeftLegDrop,  { 0.5f, 1.5f, 0.0f } },
+        { AttackMODE::LONG,         { 1.0f, 1.5f, 0.0f } },
+        { AttackMODE::APPROACH,     { 0.0f, 1.0f, 0.0f } },
     };
 
     void ChangeState(MODE nextMode);
     void SelectNextAttack(Vector2 playerPos);
-    //void UpdateAttack(float deltaTime, Player& player);
+    void UpdateAttack(float deltaTime, Vector2 playerPos);
 
     //遠距離系の関数
     BossBullet bullet_;
@@ -94,6 +94,10 @@ private:
     static constexpr int kMaxHp = 5000;//Hp管理用
     int hp_ = kMaxHp;
     void DrawBullet();
+
+    //当たり判定系統
+    int damageTimer = 0;
+    float damageFlashTimer_ = 0.0f;
 
 public:
     //プレイヤーハート８
@@ -117,11 +121,16 @@ public:
 
     int GetPlatforms(Rect* out, int maxCount) const;
     //近接でどこのパーツ落とすか？
-    void shortPartWhereAttack();
     void DecideNextAttack(Vector2 playerPos);
 
-    //当たり判定
+    ///   当たり判定   ///
     int GetHitDamage() const { return hitDamage_; }
+    //プレイヤーとボスは当たっているぞ
+    void ResolvePlayerCollision(Vector2& playerPos, float playerWidth, float playerHeight);
+    //bool CheckBodyCollision(const Rect& playerRect);
+    //void CheckPlayerAttack(const Rect& playerAttackRect);
+    //ボスに攻撃が当たったら
+    
 
     int GetHp() const { return hp_; }
     int GetMaxHp() const { return kMaxHp; }
@@ -141,7 +150,10 @@ public:
     //ボス遠距離発射
     //void shootAtBoss(Vector2 playerPos, Vector2 headPos);
 
-}; 
+};
 
 //腕が下まで落ち切らない
 //遠距離発動する距離がおかしい
+
+//ボスが画面外に突っ込まない
+//ボスに乗っている時のアクションを調整
