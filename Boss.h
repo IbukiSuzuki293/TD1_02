@@ -56,6 +56,7 @@ struct Bullet {
 class Boss
 {
 private:
+   
     float CalcDistance(const Vector2& a, const Vector2& b) const;
     Vector2 GetPosition() const;
     
@@ -90,7 +91,7 @@ private:
     bool UpdateBullet(float deltaTime, Vector2 playerPos, float playerWidth, float playerHeight);
     bool CheckPartHit(const Rect& playerRect) const;
     int hitDamage_ = 0;
-    static constexpr int kMaxHp = 5000;
+    static constexpr int kMaxHp = 5000;//Hp管理用
     int hp_ = kMaxHp;
     void DrawBullet();
 
@@ -108,7 +109,7 @@ public:
     Boss();
     //予備動作用関数
     void UpdateTegraph();
-
+    void Initialize();
     void OnEnterAttack(Vector2 playerPos);
     void OnExitAttack();
     void Update(const Vector2& player, float deltaTime);

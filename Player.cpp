@@ -47,6 +47,35 @@ Player::Player() : pos_{ 640.0f, kGroundY_ }
 
 	dodgeSe_ = Novice::LoadAudio("./Resources/Sounds/dodge.mp3");
 }
+void Player::Initialize() {
+	pos_ = { 640.0f,kGroundY_ };
+
+	//HP
+	hp_ = kMaxHp;
+	//回避
+	isDodging_ = false;
+	dodgeTimer_ = 0;
+	dodgeCooldown_ = 0;
+	dodgeDir_ = 1.0f;
+	//攻撃
+	isAttacking_ = false;
+	isRecovery_ = false;
+	weaponType_ = WeaponType::Sword;
+	//アニメーション
+	animaState_ = AnimaState::stand;
+	animTimer_ = 0;
+	animFrame_ = 0;
+	isMoving_ = false;
+	//その他
+	comboCount_ = 0;
+	invincibleTimer_ = 0;
+	moveInputX_ = 0.0f;
+
+	ridingId_ = -1;
+	ridingPrevLeft_ = 0.0f;
+	isGrounded_ = false;
+	velocityY_ = 0.0f;
+}
 
 void Player::Move(const Vector2& delta)
 {
@@ -90,8 +119,6 @@ void Player::SetAttackingMotion(bool isAttacking, WeaponType weaponType, bool is
 	weaponType_ = weaponType;
 	isRecovery_ = isRecovery;
 }
-
-
 
 void Player::Update(MapChip& mapChip)
 {

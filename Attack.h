@@ -31,6 +31,9 @@ class Attack
 {
 public:
 	Attack();
+
+	void Initialize();
+
 	static constexpr int kMaxArrows = 10;
 	static constexpr int kMaxCombo = 3;
 

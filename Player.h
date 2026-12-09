@@ -9,6 +9,7 @@ class Player
 {
 public:
 	Player();
+	void Initialize();
 	void Move(const Vector2& delta);
 	void Jump();
 	void Dodge(float facing);
@@ -41,6 +42,7 @@ public:
 	{
 		return invincibleTimer_ > 0 && (invincibleTimer_ / 4) % 2 == 0;
 	}
+	bool IsDead() const { return hp_ <= 0; }
 private:
 	enum class AnimaState
 	{

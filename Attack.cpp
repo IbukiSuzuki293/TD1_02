@@ -59,7 +59,19 @@ Attack::Attack()
 	bowSe_ = Novice::LoadAudio("./Resources/Sounds/bow.mp3");
 	pileSe_ = Novice::LoadAudio("./Resources/Sounds/pile.mp3");
 }
+void Attack::Initialize() {
+	weapon_ = WeaponType::Sword;
+	prevWeapon_ = WeaponType::Sword;
 
+	state_ = State::Idle;
+	timer_ = 0;
+
+	hasHit_ = false;
+
+	for (int i = 0; i < kMaxArrows; i++) {
+		arrows_[i] = {};
+	}
+}
 void Attack::SetWeapon(WeaponType type)
 {
 	if (IsAttacking()) return; // 攻撃中は切り替え不可
