@@ -54,17 +54,21 @@ void BodyPart::SetTexture(const char* path, float imgW, float imgH) {
 	texW = imgW;
 	texH = imgH;
 }
-
-void BodyPart::Draw(unsigned int color) {
+void BodyPart::Draw() {
 	if (textureHandle >= 0) {
-        
+        float scaleX = width / texW;
+        float drawX = world.x;
+        if (flipx) {
+            scaleX *= -1.0f;
+            drawX += width;
+        }
 		// 表示サイズ(width/height)に合わせて拡縮
 		Novice::DrawSprite(
-			static_cast<int>(world.x),
+			static_cast<int>(drawX),
 			static_cast<int>(world.y),
 			textureHandle,
-			width / texW, height / texH,
-			world.angle, color
+			scaleX, height / texH,
+			world.angle, WHITE
 		);
 	}
 	else {
