@@ -41,7 +41,7 @@ void SceneManager::Update() {
 		break;
 	case FadeState::FadeIn:
 		fadeAlpha_ -= fadeSpeed_;
-		if (fadeAlpha_) {
+		if (fadeAlpha_ <= 0) {
 			fadeAlpha_ = 0;
 			fadeState_ = FadeState::None;
 		}

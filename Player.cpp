@@ -44,6 +44,37 @@ Player::Player() : pos_{ 640.0f, kGroundY_ }
 	textureHandleSword_ = Novice::LoadTexture("./Resources/attack.png");
 	textureHandleBow_ = Novice::LoadTexture("./Resources/arrow.png");
 	textureHandlePile_ = Novice::LoadTexture("./Resources/urth.png");
+
+	dodgeSe_ = Novice::LoadAudio("./Resources/Sounds/dodge.mp3");
+}
+void Player::Initialize() {
+	pos_ = { 640.0f,kGroundY_ };
+
+	//HP
+	hp_ = kMaxHp;
+	//回避
+	isDodging_ = false;
+	dodgeTimer_ = 0;
+	dodgeCooldown_ = 0;
+	dodgeDir_ = 1.0f;
+	//攻撃
+	isAttacking_ = false;
+	isRecovery_ = false;
+	weaponType_ = WeaponType::Sword;
+	//アニメーション
+	animaState_ = AnimaState::stand;
+	animTimer_ = 0;
+	animFrame_ = 0;
+	isMoving_ = false;
+	//その他
+	comboCount_ = 0;
+	invincibleTimer_ = 0;
+	moveInputX_ = 0.0f;
+
+	ridingId_ = -1;
+	ridingPrevLeft_ = 0.0f;
+	isGrounded_ = false;
+	velocityY_ = 0.0f;
 }
 
 void Player::Move(const Vector2& delta)
@@ -75,6 +106,7 @@ void Player::Dodge(float facing)
 	isDodging_ = true;
 	dodgeTimer_ = 0;
 	dodgeDir_ = (facing >= 0.0f) ? 1.0f : -1.0f;
+	Novice::PlayAudio(dodgeSe_, false, 0.6f);
 
 	if (velocityY_ > 0.0f) {
 		velocityY_ = 0.0f;
@@ -88,11 +120,11 @@ void Player::SetAttackingMotion(bool isAttacking, WeaponType weaponType, bool is
 	isRecovery_ = isRecovery;
 }
 
-
-
 void Player::Update(MapChip& mapChip)
 {
-
+	if (invincibleTimer_ > 0) {
+		invincibleTimer_--;
+	}
 
 	// クールタイムのカウントダウン
 	if (dodgeCooldown_ > 0) {
@@ -243,8 +275,55 @@ void Player::AnimUpdate()
 	isMoving_ = false;
 }
 
+void Player::LandOnPlatforms(const Rect* platforms, int count)
+{
+	
+	const float kLandTolerance = 20.0f;
+
+	if (ridingId_ >= 0) {
+		bool stillRiding = false;
+		if (ridingId_ < count && isGrounded_) {
+			const Rect& r = platforms[ridingId_];
+			pos_.x += r.left - ridingPrevLeft_;
+			if (pos_.x + size_.x > r.left && pos_.x < r.right) {
+				pos_.y = 704.0f + size_.y - r.top;
+				ridingPrevLeft_ = r.left;
+				stillRiding = true;
+			}
+		}
+		if (stillRiding) return;
+		ridingId_ = -1;
+		isGrounded_ = false;
+	}
+
+	// ② 落下中だけ着地判定(下からは通り抜けられる)
+	if (isGrounded_ || velocityY_ >= 0.0f) return;
+
+	float feetNow = 704.0f - pos_.y + size_.y;  // 足元のスクリーンY
+	float feetPrev = feetNow + velocityY_;      // 前フレームの足元
+
+	for (int i = 0; i < count; i++) {
+		const Rect& r = platforms[i];
+		if (pos_.x + size_.x <= r.left || pos_.x >= r.right) continue;
+
+		// 前フレームは上面より上にいて、今フレームで上面に届いた
+		if (feetNow >= r.top && feetPrev <= r.top + kLandTolerance) {
+			pos_.y = 704.0f + size_.y - r.top;
+			velocityY_ = 0.0f;
+			isGrounded_ = true;
+			ridingId_ = i;
+			ridingPrevLeft_ = r.left;
+			return;
+		}
+	}
+}
+
 void Player::Draw(float facing, int combo) const
 {
+	if (IsBlinkHidden()) {
+		return;
+	}
+
 	int left = (int)pos_.x;
 	int top = (int)pos_.y * -1 + 704;
 	int right = left + (int)size_.x;
