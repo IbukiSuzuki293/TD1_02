@@ -6,7 +6,7 @@
 #include "Ui.h"
 #include "SceneManager.h"
 #include "dummy.h"
-const char kWindowTitle[] = "LC1B_12_スズキ_イブキ_タイトル";
+const char kWindowTitle[] = "1224_転装";
 
 const float kAttackScreenBase = 800.0f;
 
@@ -207,13 +207,10 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 				if (boss.IsDead()) {
 					sceneManager.RequestChange(Scene::GameClear);
-					/*player.Initialize();
-					boss.Initialize();
-					attack.Initialize();
-					facing = 1.5f;
-					bosTimer = 0.02f;*/
 				}
-
+				if (player.IsDead()) {
+					sceneManager.RequestChange(Scene::GameOver);
+				}
 				break;
 			}
 							//ゲームオーバー

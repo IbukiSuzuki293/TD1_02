@@ -38,6 +38,7 @@ public:
 	}
 	void LandOnPlatforms(const Rect* platforms, int count);
 	void ReleasePlatform() { if (ridingId_ >= 0) { ridingId_ = -1; isGrounded_ = false; } }
+	bool IsDead() const { return hp_ <= 0; }
 private:
 	enum class AnimaState
 	{
