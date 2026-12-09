@@ -6,7 +6,7 @@
 #include "Ui.h"
 #include "SceneManager.h"
 #include "dummy.h"
-const char kWindowTitle[] = "LC1B_12_スズキ_イブキ_タイトル";
+const char kWindowTitle[] = "1224_転装";
 
 const float kAttackScreenBase = 800.0f;
 
@@ -204,9 +204,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				if (Novice::CheckHitKey(DIK_Q)) {
 					sceneManager.RequestChange(Scene::GameOver);
 				}
-				if (Novice::CheckHitKey(DIK_R)) {
-					sceneManager.RequestChange(Scene::GameClear);
-				}
 
 				Vector2 playerScreenPos = player.GetScreenPos();
 				boss.Update(playerScreenPos, bosTimer);
@@ -264,6 +261,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				break;
 			case Scene::GameOver:
 				stage.ChangeStage(StageType::Over);
+				break;
 			default:
 				break;
 			}
