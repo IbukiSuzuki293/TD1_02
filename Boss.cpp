@@ -102,34 +102,92 @@ void Boss::SelectNextAttack(Vector2 playerPos) {
     }
 }
 
-//技事の攻撃処理
-/*void Boss::UpdateAttack(float deltaTime, Player& player) {
-    
-    switch (currentAttack) {
-    case AttackMODE::SHORT:
+//ボス当たり判定系
+void Boss::ResolvePlayerCollision(Vector2& playerPos, float playerWidth, float playerHeight) {
+    // 判定する全パーツを配列にまとめる
+    const BodyPart* parts[] = { &body, &rightArm, &leftArm, &rightLeg, &leftLeg };
 
-        break;
-    case AttackMODE::RightArmDrop: //右腕  
+    for (const auto* part : parts) {
         
-        break;
-    case AttackMODE::LeftArmDrop://左腕  
-     
-        break;
-    case AttackMODE::RightLegDrop: //右足  
-     
-        break;
-    case AttackMODE::LeftLegDrop:  //左足
- 
-        break;
-    case AttackMODE::LONG:  //遠距離攻撃
-        
-        break;
-    case AttackMODE::APPROACH: //近づく
- 
-        break;
-        // ...他の技
+        Rect pRect = {
+            playerPos.x,
+            playerPos.y + playerHeight, // top
+            playerPos.x + playerWidth,   // right
+            playerPos.y   // bottom
+        };
+                
+        Rect bRect = part->GetRect();
+                
+        if (!CheckRectCollision(pRect, bRect)) {
+            continue;
+        }
+
+        float overlapLeft = pRect.right - bRect.left;   //左
+        float overlapRight = bRect.right - pRect.left;   //右
+        float overlapTop = bRect.top - pRect.bottom;   //上
+        float overlapBottom = pRect.top - bRect.bottom;   //下
+                
+        float minOverlapX = (overlapLeft < overlapRight) ? overlapLeft : overlapRight;
+        float minOverlapY = (overlapTop < overlapBottom) ? overlapTop : overlapBottom;
+                
+        if (minOverlapX < minOverlapY) {
+            // 横方向の押し出し
+            if (overlapLeft < overlapRight) {
+                playerPos.x -= overlapLeft;  // 左へ押し出す
+            }
+            else {
+                playerPos.x += overlapRight; // 右へ押し出す
+            }
+        }
+        else {
+            // 縦方向の押し出し
+            if (overlapTop < overlapBottom) {
+                playerPos.y += overlapTop;    // 上へ押し出す（パーツの上に乗る）
+            }
+            else {
+                playerPos.y -= overlapBottom; // 下へ押し出す（ドッスンで下に押し出される）
+            }
+        }
     }
-}*/
+}
+
+
+
+//技事の攻撃処理
+//void Boss::UpdateAttack(float deltaTime, Vector2 playerPos) {
+//    
+//    Rect playerRect = {
+//        playerPos.x,
+//        playerPos.y,
+//        playerPos.x + 64.0f,
+//        playerPos.y + 64.0f
+//    };
+//
+//    switch (currentAttack) {
+//    case AttackMODE::SHORT:
+//
+//        break;
+//    case AttackMODE::RightArmDrop: //右腕  
+//        
+//        break;
+//    case AttackMODE::LeftArmDrop://左腕  
+//     
+//        break;
+//    case AttackMODE::RightLegDrop: //右足  
+//     
+//        break;
+//    case AttackMODE::LeftLegDrop:  //左足
+// 
+//        break;
+//    case AttackMODE::LONG:  //遠距離攻撃
+//        
+//        break;
+//    case AttackMODE::APPROACH: //近づく
+// 
+//        break;
+//        // ...他の技
+//    }
+//}
 
 //ボスのどのパーツを落とすか
 void Boss::DecideNextAttack(Vector2 playerPos) {
@@ -354,9 +412,6 @@ void Boss::Update(const Vector2& playerPos, float deltaTime) {
     timer += deltaTime;
     hitDamage_ = 0;
     Vector2 bossCenter = GetPosition();
-    //float distance = CalcDistance(bossCenter, playerPos);
-    //float diseX = std::abs(bossCenter.x - playerPos.x);
-    //float diseY = std::abs(bossCenter.y - playerPos.y);
     
     switch (currentMode) {
         case MODE::Idle:  //待機
@@ -385,6 +440,14 @@ void Boss::Update(const Vector2& playerPos, float deltaTime) {
             }
             break;
     }
+
+    if (damageFlashTimer_ > 0.0f) {
+        damageFlashTimer_ -= deltaTime;
+        if (damageFlashTimer_ < 0.0f) {
+            damageFlashTimer_ = 0.0f;
+        }
+    }
+
     body.UpdateMove();
     head.UpdateMove();
     rightArm.UpdateMove();
@@ -402,6 +465,7 @@ void Boss::Update(const Vector2& playerPos, float deltaTime) {
     bool bulletHit = UpdateBullet(deltaTime, playerPos, 64.0f, 64.0f);
     //全パーツの位置更新
     body.Update(deltaTime);
+    //ResolvePlayerCollision(playerPos, 64.0f, 64.0f);
 
     Rect playerRect = { playerPos.x, playerPos.y,
                         playerPos.x + kPlayerW, playerPos.y + kPlayerH };
@@ -411,8 +475,11 @@ void Boss::Update(const Vector2& playerPos, float deltaTime) {
     if (CheckPartHit(playerRect) && hitDamage_ < kDropDamage) {
         hitDamage_ = kDropDamage;
     }
+
+    
 }
 
+//ボスの上乗るよう
 int Boss::GetPlatforms(Rect* out, int maxCount) const {
     const BodyPart* parts[] = { &body, &rightArm, &leftArm };
     int n = 0;
@@ -432,14 +499,18 @@ bool Boss::TakeHit(const Rect& attackRect, int damage, bool* outHitHead) {
         if (outHitHead) *outHitHead = true;
         hp_ -= damage * kHeadDamageMultiplier;
         if (hp_ < 0) hp_ = 0;
+        //ダメージを受けて白くなった
+        damageFlashTimer_ = 0.15f;
         return true;
     }
 
-    const BodyPart* parts[] = { &body, &rightArm, &leftArm, &rightLeg, &leftLeg };
+    const BodyPart* parts[] = { &rightArm, &leftArm, &rightLeg, &leftLeg, &body };
     for (const BodyPart* p : parts) {
         if (CheckRectCollision(attackRect, PartRect(*p))) {
             hp_ -= damage;
             if (hp_ < 0) hp_ = 0;
+            //ダメージを受けて白くなった
+            damageFlashTimer_ = 0.15f;
             return true;
         }
     }
@@ -461,6 +532,17 @@ void Boss::DrawBullet() {
 }
 
 void Boss::Draw() {
-    body.Draw();
+    unsigned int color = 0xFFFFFFFF;
+
+    if (damageFlashTimer_ > 0.0f) {
+        color = 0xFFFFFF80;
+    }
+
+    head.Draw(color);
+    rightArm.Draw(color);
+    leftArm.Draw(color);
+    rightLeg.Draw(color);
+    leftLeg.Draw(color);
+    body.Draw(color);
     DrawBullet();
 }

@@ -207,6 +207,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			case Scene::Boss: {
 				Vector2 playerScreenPos = player.GetScreenPos();
 				boss.Update(playerScreenPos, bosTimer);
+				//Vector2 pPos = player.GetPos();
+				//boss.ResolvePlayerCollision(pPos, 64.0f, 64.0f);
+
 				int bossDamage = boss.GetHitDamage();
 				if (bossDamage > 0) {
 					player.TakeDamage(bossDamage);
