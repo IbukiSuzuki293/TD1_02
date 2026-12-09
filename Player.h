@@ -62,7 +62,7 @@ private:
 	Vector2 pos_{ 640.0f, kGroundY_ };
 	float velocityY_ = 0.0f;
 	bool isGrounded_ = true;
-	static constexpr int kMaxHp = 8;
+	static constexpr int kMaxHp = 10;
 	int hp_ = kMaxHp;
 	bool isDodging_ = false;
 	bool isAttacking_ = false;

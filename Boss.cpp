@@ -10,7 +10,7 @@ namespace {
     constexpr float kFloorY = 640.0f;
     constexpr float kBulletTexW = 128.0f;
     constexpr float kBulletTexH = 128.0f;
-    constexpr int kBulletDamage = 1;
+    constexpr int kBulletDamage = 3;
     constexpr int kDropDamage = 2;
 
     constexpr int kHeadDamageMultiplier = 2;
@@ -58,7 +58,7 @@ Boss::Boss() {
     body.AddChild(&leftLeg);
     body.AddChild(&rightLeg);
 
-    body.SetTexture("./Resources/body1.png", 275.0f, 190.0f);
+    body.SetTexture("./Resources/body.png", 275.0f, 190.0f);
     head.SetTexture("./Resources/hed.png", 130.0f, 80.0f);
     rightArm.SetTexture("./Resources/Arm1.png", 70.0f, 150.0f);
     leftArm.SetTexture("./Resources/Arm.png", 70.0f, 150.0f);

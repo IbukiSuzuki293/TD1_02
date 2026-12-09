@@ -69,14 +69,14 @@ private:
     MODE currentMode = MODE::Idle;
 
     std::map<AttackMODE, AttackData> attackTable = {
-        { AttackMODE::SHORT,        { 0.5f, 0.3f, 0.8f } },
-        { AttackMODE::MEGASHORT,    { 1.2f, 0.5f, 1.5f } },
-        { AttackMODE::RightArmDrop, { 0.5f, 5.0f, 1.0f } },
-        { AttackMODE::LeftArmDrop,  { 0.5f, 5.0f, 1.0f } },
-        { AttackMODE::RightLegDrop, { 0.5f, 5.0f, 1.0f } },
-        { AttackMODE::LeftLegDrop,  { 0.5f, 5.0f, 1.0f } },
-        { AttackMODE::LONG,         { 1.0f, 1.5f, 1.0f } },
-        { AttackMODE::APPROACH,     { 0.0f, 1.0f, 0.2f } },
+        { AttackMODE::SHORT,        { 0.5f, 0.3f, 0.0f } },
+        { AttackMODE::MEGASHORT,    { 1.2f, 0.5f, 0.0f } },
+        { AttackMODE::RightArmDrop, { 0.5f, 3.0f, 0.0f } },
+        { AttackMODE::LeftArmDrop,  { 0.5f, 3.0f, 0.0f } },
+        { AttackMODE::RightLegDrop, { 0.5f, 1.5f, 0.0f } },
+        { AttackMODE::LeftLegDrop,  { 0.5f, 1.5f, 0.0f } },
+        { AttackMODE::LONG,         { 1.0f, 1.5f, 0.0f } },
+        { AttackMODE::APPROACH,     { 0.0f, 1.0f, 0.0f } },
     };
 
     void ChangeState(MODE nextMode);
