@@ -54,7 +54,7 @@ void BodyPart::SetTexture(const char* path, float imgW, float imgH) {
 	texW = imgW;
 	texH = imgH;
 }
-void BodyPart::Draw() {
+void BodyPart::Draw(unsigned int color) {
 	if (textureHandle >= 0) {
         float scaleX = width / texW;
         float drawX = world.x;
