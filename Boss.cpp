@@ -509,7 +509,7 @@ bool Boss::TakeHit(const Rect& attackRect, int damage, bool* outHitHead) {
         if (outHitHead) *outHitHead = true;
         hp_ -= damage * kHeadDamageMultiplier;
         if (hp_ < 0) hp_ = 0;
-        //ダメージを受けて白くなった
+        //ダメージを受けて白くなったaaaa
         damageFlashTimer_ = 0.15f;
         return true;
     }
@@ -548,11 +548,11 @@ void Boss::Draw() {
         color = 0xFFFFFF80;
     }
 
-    head.Draw(color);
-    rightArm.Draw(color);
-    leftArm.Draw(color);
-    rightLeg.Draw(color);
-    leftLeg.Draw(color);
+    //head.Draw(color);
+    //rightArm.Draw(color);
+    //leftArm.Draw(color);
+    //rightLeg.Draw(color);
+    //leftLeg.Draw(color);
     body.Draw(color);
     DrawBullet();
 }

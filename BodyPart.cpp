@@ -68,7 +68,7 @@ void BodyPart::Draw(unsigned int color) {
 			static_cast<int>(world.y),
 			textureHandle,
 			scaleX, height / texH,
-			world.angle, WHITE
+			world.angle, color
 		);
 	}
 	else {
@@ -76,7 +76,7 @@ void BodyPart::Draw(unsigned int color) {
 		Novice::DrawBox(
 			static_cast<int>(world.x), static_cast<int>(world.y),
 			static_cast<int>(width), static_cast<int>(height),
-			world.angle, WHITE, kFillModeSolid
+			world.angle, color, kFillModeSolid
 		);
 	}
 	for (BodyPart* child : minipart) {
