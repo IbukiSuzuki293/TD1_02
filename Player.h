@@ -38,6 +38,10 @@ public:
 	}
 	void LandOnPlatforms(const Rect* platforms, int count);
 	void ReleasePlatform() { if (ridingId_ >= 0) { ridingId_ = -1; isGrounded_ = false; } }
+	bool IsBlinkHidden() const
+	{
+		return invincibleTimer_ > 0 && (invincibleTimer_ / 4) % 2 == 0;
+	}
 	bool IsDead() const { return hp_ <= 0; }
 private:
 	enum class AnimaState
@@ -82,6 +86,7 @@ private:
 	int animFrame_ = 0;
 	int comboCount_ = 0;
 	int ridingId_ = -1;
+	int dodgeSe_ = -1;
 	float ridingPrevLeft_ = 0.0f;
 	const int kMaxCombo = 3;
 	static constexpr int kInvincibleFrames = 90;

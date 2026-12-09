@@ -22,6 +22,31 @@ namespace {
 
 		Novice::DrawQuad(x1, y, x2, y, x1, y + h, x2, y + h, srcX, srcY, srcW, srcH, tex, WHITE);
 	}
+
+	void DrawArrowRotated(int tex, const Arrow& a, int srcW, int srcH)
+	{
+		float len = sqrtf(a.vel.x * a.vel.x + a.vel.y * a.vel.y);
+		if (len <= 0.0f) return;
+
+		// スクリーン座標系での進行方向(y反転)
+		float ux = a.vel.x / len;
+		float uy = -a.vel.y / len;
+		// 画像の「下」方向。左向きのときは上下が逆さまにならないよう反転
+		float px = -uy, py = ux;
+		if (a.vel.x < 0.0f) { px = -px; py = -py; }
+
+		float hw = a.size.x * 0.5f;
+		float hh = a.size.y * 0.5f;
+		float cx = a.pos.x + hw;
+		float cy = (800.0f - a.pos.y) + hh;
+
+		int x1 = (int)lroundf(cx - ux * hw - px * hh), y1 = (int)lroundf(cy - uy * hw - py * hh); // 左上
+		int x2 = (int)lroundf(cx + ux * hw - px * hh), y2 = (int)lroundf(cy + uy * hw - py * hh); // 右上
+		int x3 = (int)lroundf(cx - ux * hw + px * hh), y3 = (int)lroundf(cy - uy * hw + py * hh); // 左下
+		int x4 = (int)lroundf(cx + ux * hw + px * hh), y4 = (int)lroundf(cy + uy * hw + py * hh); // 右下
+
+		Novice::DrawQuad(x1, y1, x2, y2, x3, y3, x4, y4, 0, 0, srcW, srcH, tex, WHITE);
+	}
 }
 
 Attack::Attack()
@@ -85,11 +110,20 @@ void Attack::Start()
 void Attack::StartSpecial()
 {
 	if (state_ != State::Idle) return;
+	if (!CanUseSpecial()) return; // ゲージが溜まっていないと使えない
+	pileGauge_ = 0;               // 使用したら0に戻して溜め直し
 	prevWeapon_ = weapon_;
 	weapon_ = WeaponType::PileBunker;
 	state_ = State::Startup;
 	timer_ = 0;
 	hasHit_ = false;
+}
+
+void Attack::AddPileGauge(int amount)
+{
+	if (IsSpecialAttacking()) return;
+	pileGauge_ += amount;
+	if (pileGauge_ > kPileGaugeMax) pileGauge_ = kPileGaugeMax;
 }
 
 void Attack::SpawnArrows(const Vector2& playerPos, const Vector2& playerSize, float facing)
@@ -186,9 +220,9 @@ void Attack::Update(const Vector2& playerPos, const Vector2& playerSize, float f
 	}
 }
 
-void Attack::Draw(const Vector2& playerPos, const Vector2& playerSize, float facing) const
+void Attack::Draw(const Vector2& playerPos, const Vector2& playerSize, float facing, bool hideMelee) const
 {
-	if (IsHitboxActive())
+	if (IsHitboxActive() && !hideMelee)
 	{
 		Vector2 pos, size;
 		GetHitbox(playerPos, playerSize, facing, pos, size);
@@ -220,11 +254,7 @@ void Attack::Draw(const Vector2& playerPos, const Vector2& playerSize, float fac
 	for (int i = 0; i < kMaxArrows; i++)
 	{
 		if (!arrows_[i].isActive) continue;
-		DrawTexture(arrowTexture_,
-			(int)arrows_[i].pos.x, (int)arrows_[i].pos.y * -1 + 800,
-			(int)arrows_[i].size.x, (int)arrows_[i].size.y,
-			arrows_[i].vel.x < 0.0f,
-			0, 0, kArrowSrcW, kArrowSrcH);
+		DrawArrowRotated(arrowTexture_, arrows_[i], kArrowSrcW, kArrowSrcH);
 	}
 }
 
@@ -258,3 +288,21 @@ void Attack::GetHitbox(const Vector2& playerPos, const Vector2& playerSize, floa
 	outPos = { x, y };
 }
 
+void Attack::GetArrowHitboxes(const Arrow& a, Vector2 outPos[kArrowHitCount], Vector2& outSize)
+{
+	float len = sqrtf(a.vel.x * a.vel.x + a.vel.y * a.vel.y);
+	Vector2 d = (len > 0.0f) ? Vector2{ a.vel.x / len, a.vel.y / len } : Vector2{ 1.0f, 0.0f };
+
+	const float box = a.size.y;                   
+	const float step = (a.size.x - box) * 0.5f;   
+	// 矢の中心(ワールド座標、y上向き)
+	Vector2 c = { a.pos.x + a.size.x * 0.5f, a.pos.y - a.size.y * 0.5f };
+
+	for (int i = 0; i < kArrowHitCount; i++) {
+		float offset = (i - 1) * step;
+		float cx = c.x + d.x * offset;
+		float cy = c.y + d.y * offset;
+		outPos[i] = { cx - box * 0.5f, cy + box * 0.5f };
+	}
+	outSize = { box, box };
+}

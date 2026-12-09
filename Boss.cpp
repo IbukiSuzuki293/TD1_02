@@ -65,6 +65,8 @@ Boss::Boss() {
     leftLeg.SetTexture("./Resources/Leg.png", 127.0f, 60.0f);
     rightLeg.SetTexture("./Resources/Leg.png", 127.0f, 60.0f);
     bulletTexture_ = Novice::LoadTexture("./Resources/BossBullet.png");
+    dropSe_ = Novice::LoadAudio("./Resources/Sounds/drop.mp3");
+    shootSe_ = Novice::LoadAudio("./Resources/Sounds/bullet.mp3");
 }
 
 float Boss::CalcDistance(const Vector2& a, const Vector2& b) const {
@@ -191,6 +193,7 @@ void Boss::UpdateTegraph() {
 
 //攻撃する時一回だけ呼び出す
 void Boss::OnEnterAttack(Vector2 playerPos) {
+    dropLanded_ = false;
     rightArm.ResetPosition();
     leftArm.ResetPosition();
     rightLeg.ResetPosition();
@@ -260,6 +263,7 @@ void Boss::ShootBullet(Vector2 targetPos) {
     if (bullet_.isActive) return;
 
     bullet_.isActive = true;
+    Novice::PlayAudio(shootSe_, false, 0.7f);
     bullet_.width = 128.0f;
     bullet_.height = 128.0f;
 
@@ -319,6 +323,16 @@ bool Boss::UpdateBullet(float deltaTime, Vector2 playerPos, float playerWidth, f
 }
 #pragma endregion
 
+const BodyPart* Boss::GetCurrentDropPart() const {
+    switch (currentAttack) {
+    case AttackMODE::RightArmDrop: return &rightArm;
+    case AttackMODE::LeftArmDrop:  return &leftArm;
+    case AttackMODE::RightLegDrop: return &rightLeg;
+    case AttackMODE::LeftLegDrop:  return &leftLeg;
+    default: return nullptr;
+    }
+}
+
 bool Boss::CheckPartHit(const Rect& playerRect) const {
     if (currentMode != MODE::Attack) return false;
 
@@ -377,6 +391,13 @@ void Boss::Update(const Vector2& playerPos, float deltaTime) {
     leftArm.UpdateMove();
     rightLeg.UpdateMove();
     leftLeg.UpdateMove();
+    if (currentMode == MODE::Attack && !dropLanded_) {
+        const BodyPart* part = GetCurrentDropPart();
+        if (part && !part->IsMoving()) {
+            Novice::PlayAudio(dropSe_, false, 1.5f);
+            dropLanded_ = true;
+        }
+    }
 
     bool bulletHit = UpdateBullet(deltaTime, playerPos, 64.0f, 64.0f);
     //全パーツの位置更新
@@ -403,10 +424,12 @@ int Boss::GetPlatforms(Rect* out, int maxCount) const {
     return n;
 }
 
-bool Boss::TakeHit(const Rect& attackRect, int damage) {
+bool Boss::TakeHit(const Rect& attackRect, int damage, bool* outHitHead) {
+    if (outHitHead) *outHitHead = false;
     if (hp_ <= 0) return false;
 
     if (CheckRectCollision(attackRect, PartRect(head))) {
+        if (outHitHead) *outHitHead = true;
         hp_ -= damage * kHeadDamageMultiplier;
         if (hp_ < 0) hp_ = 0;
         return true;

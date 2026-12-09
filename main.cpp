@@ -52,6 +52,7 @@ void CheckAttackHitDummy(Attack& attack, const Player& player, Dummy& dummy, flo
 		{
 			dummy.TakeHit(attack.GetDamage());
 			attack.MarkHit();
+			attack.AddPileGauge(1);
 		}
 	}
 
@@ -59,11 +60,18 @@ void CheckAttackHitDummy(Attack& attack, const Player& player, Dummy& dummy, flo
 	for (int i = 0; i < Attack::kMaxArrows; i++)
 	{
 		if (!arrows[i].isActive) continue;
-		if (dummy.IsHit(arrows[i].pos.x, kAttackScreenBase - arrows[i].pos.y,
-			arrows[i].size.x, arrows[i].size.y))
+
+		Vector2 hbPos[Attack::kArrowHitCount], hbSize;
+		Attack::GetArrowHitboxes(arrows[i], hbPos, hbSize);
+		for (int k = 0; k < Attack::kArrowHitCount; k++)
 		{
-			dummy.TakeHit(arrows[i].damage);
-			arrows[i].isActive = false;
+			if (dummy.IsHit(hbPos[k].x, kAttackScreenBase - hbPos[k].y, hbSize.x, hbSize.y))
+			{
+				dummy.TakeHit(arrows[i].damage);
+				arrows[i].isActive = false;
+				attack.AddPileGauge(1);
+				break;
+			}
 		}
 	}
 
@@ -81,9 +89,11 @@ void CheckAttackHitBoss(Attack& attack, const Player& player, Boss& boss, float 
 	{
 		Vector2 hbPos, hbSize;
 		attack.GetHitbox(player.GetPos(), player.GetSize(), facing, hbPos, hbSize);
-		if (boss.TakeHit(MakeAttackRect(hbPos, hbSize), attack.GetDamage()))
+		bool hitHead = false;
+		if (boss.TakeHit(MakeAttackRect(hbPos, hbSize), attack.GetDamage(), &hitHead))
 		{
 			attack.MarkHit();
+			if (hitHead) attack.AddPileGauge(1);
 		}
 	}
 
@@ -91,9 +101,18 @@ void CheckAttackHitBoss(Attack& attack, const Player& player, Boss& boss, float 
 	for (int i = 0; i < Attack::kMaxArrows; i++)
 	{
 		if (!arrows[i].isActive) continue;
-		if (boss.TakeHit(MakeAttackRect(arrows[i].pos, arrows[i].size), arrows[i].damage))
+
+		Vector2 hbPos[Attack::kArrowHitCount], hbSize;
+		Attack::GetArrowHitboxes(arrows[i], hbPos, hbSize);
+		for (int k = 0; k < Attack::kArrowHitCount; k++)
 		{
-			arrows[i].isActive = false;
+			bool hitHead = false;
+			if (boss.TakeHit(MakeAttackRect(hbPos[k], hbSize), arrows[i].damage, &hitHead))
+			{
+				arrows[i].isActive = false;
+				if (hitHead) attack.AddPileGauge(1);
+				break;
+			}
 		}
 	}
 }
@@ -126,6 +145,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 	WeaponUI weaponUI;
 
+	PileUI pileUi;
+
 	Hp hpUi;
 	Dummy dummy;
 
@@ -137,6 +158,8 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 	int titleBgmHandle = Novice::LoadAudio("./Resources/Sounds/title.mp3");
 	int tutorialBgmHandle = Novice::LoadAudio("./Resources/Sounds/tutorial.mp3");
 	int bossBgmHandle = Novice::LoadAudio("./Resources/Sounds/boss.mp3");
+	int gameOverBgmHandle = Novice::LoadAudio("./Resources/Sounds/gameOver.mp3");
+	int clearBgmHandle = Novice::LoadAudio("./Resources/Sounds/clear.mp3");
 
 	int bgmVoiceHandle = Novice::PlayAudio(titleBgmHandle, true, 0.5f);
 	Scene prevScene = sceneManager.GetCurrentScene();
@@ -182,13 +205,6 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				break;
 				//ボス戦
 			case Scene::Boss: {
-				if (Novice::CheckHitKey(DIK_Q)) {
-					sceneManager.RequestChange(Scene::GameOver);
-				}
-				if (Novice::CheckHitKey(DIK_R)) {
-					sceneManager.RequestChange(Scene::GameClear);
-				}
-				
 				Vector2 playerScreenPos = player.GetScreenPos();
 				boss.Update(playerScreenPos, bosTimer);
 				int bossDamage = boss.GetHitDamage();
@@ -230,6 +246,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 		sceneManager.Update();
 		if (previousScene != sceneManager.GetCurrentScene()) {
 			player.ReleasePlatform();
+			attack.ResetPileGauge();
 			previousScene = sceneManager.GetCurrentScene();
 			switch (previousScene) {
 			case Scene::Title:
@@ -257,6 +274,7 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				break;
 			case Scene::GameOver:
 				stage.ChangeStage(StageType::Over);
+				break;
 			default:
 				break;
 			}
@@ -281,6 +299,12 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 				//ボスbgm
 			case Scene::Boss:
 				bgmVoiceHandle = Novice::PlayAudio(bossBgmHandle, true, 0.5f);
+				break;
+			case Scene::GameOver:
+				bgmVoiceHandle = Novice::PlayAudio(gameOverBgmHandle, true, 0.5f);
+				break;
+			case Scene::GameClear:
+				bgmVoiceHandle = Novice::PlayAudio(clearBgmHandle, true, 0.5f);
 				break;
 			default:
 				break;
@@ -313,8 +337,9 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 			stage.Draw();
 			dummy.Draw();
 			player.Draw(facing, attack.GetComboCount());
-			attack.Draw(player.GetPos(), player.GetSize(), facing);
+			attack.Draw(player.GetPos(), player.GetSize(), facing, player.IsBlinkHidden());
 			weaponUI.Draw();
+			pileUi.Draw(attack.GetPileGauge(), Attack::kPileGaugeMax);
 			hpUi.Draw(player.GetHp(), player.GetMaxHp());
 			break;
 		case Scene::Boss:
@@ -323,10 +348,11 @@ int WINAPI WinMain(_In_ HINSTANCE, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int) {
 
 			//ステージの描画
 			player.Draw(facing, attack.GetComboCount());
-			attack.Draw(player.GetPos(), player.GetSize(), facing);
+			attack.Draw(player.GetPos(), player.GetSize(), facing, player.IsBlinkHidden());
 
 
 			weaponUI.Draw();
+			pileUi.Draw(attack.GetPileGauge(), Attack::kPileGaugeMax);
 			hpUi.Draw(player.GetHp(), player.GetMaxHp());
 			break;
 		case Scene::GameOver:
