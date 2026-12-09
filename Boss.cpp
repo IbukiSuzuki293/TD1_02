@@ -354,6 +354,13 @@ void Boss::Update(const Vector2& playerPos, float deltaTime) {
     timer += deltaTime;
     hitDamage_ = 0;
     Vector2 bossCenter = GetPosition();
+    float bossCenterX = body.local.x + body.width / 2.0f;
+    if (playerPos.x < bossCenterX) {
+        head.flipx = false;
+    }
+    else {
+        head.flipx = true;
+    }
     //float distance = CalcDistance(bossCenter, playerPos);
     //float diseX = std::abs(bossCenter.x - playerPos.x);
     //float diseY = std::abs(bossCenter.y - playerPos.y);

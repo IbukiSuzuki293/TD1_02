@@ -69,7 +69,8 @@ public:
 	//予備動作用
 	void UpdateShake(float timer, float amplitude = 6.0f, float frequency = 50.0f);
 	void ResetPosition();
-
+	//顔の反転用
+	bool flipx = false;
 private:
 	float t_ = 0.0f;
 	float speed_ = 1.0f / 120.0f;
